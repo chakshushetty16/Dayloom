@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Dayloom — Journal · Story editor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel=stylesheet>
+<link rel=stylesheet href=styles.css>
+</head>
+<body>
+<section class=page id=j-editor>
+  <!-- BACKEND: GET/PATCH /stories/:id (autosave + version) · POST /stories/:id/regenerate · PUT /stories/:id/answers · POST /stories/:id/save -->
+  <header class=nav><a class=logo href=home.html><i></i>Dayloom</a>
+    <nav><a href=home.html>Home</a><a href=create.html class=on>Journal</a><a href=vault.html>Vault</a><a href=templates.html>Studio</a></nav>
+    <a class=pill href=plans.html>Free · 10 uploads · 1 template</a><a class=av href=plans.html>R</a></header>
+  <main class=wrap>
+    <div class=row style="margin-bottom:14px"><a href=create.html><b>‹ My day</b></a><span class=dim>Saturday, 8 Nov · autosaved</span><a class="btn o" href=vault.html style=margin-left:auto>Save to vault</a><a class=btn href=templates.html>Make a post from this</a></div>
+    <div class=g2 style="grid-template-columns:2fr 1fr;align-items:start">
+      <article class=card style=padding:28px>
+        <div class=row><span class=lab>Saturday · 8 Nov · 12 photos</span><span class=chip style=margin-left:auto>Draft · edit anything</span></div>
+        <h1 contenteditable style="font-size:32px;margin:6px 0 10px">A Saturday of sunshine &amp; strong coffee</h1>
+        <p contenteditable>You started the morning with a bike ride along the lake, then stopped for coffee at a tiny corner café. The first sip was worth the early alarm.</p>
+        <div class="ph p2" style="min-height:190px;margin:14px 0"></div>
+        <p contenteditable>By afternoon the whole family was at the park, and you stayed outside until the light turned gold.</p>
+        <div class=g2 style="margin-top:14px">
+          <div class="ph p1" style=min-height:130px></div>
+          <div class="ph p3" style=min-height:130px></div>
+        </div>
+      </article>
+      <aside>
+        <p class=lab style=margin-bottom:8px>A few things we can’t know</p>
+        <div class=card style=margin-bottom:12px><b>Best part of today?</b><input value="The kids racing down the hill." style="margin-top:8px"></div>
+        <div class=card style=margin-bottom:12px><b>What gave you energy?</b>
+          <div class=row style=margin-top:8px><span class="chip on">Cycling</span><span class="chip on">Fresh air</span><span class="chip on">Family</span><span class=chip>Coffee</span></div>
+        </div>
+        <div class=card style=margin-bottom:12px><b>Anything you’d skip next time?</b><input placeholder=Optional style="margin-top:8px"></div>
+        <div class=card><b>Energy today</b>
+          <div class=row style=margin-top:8px>●●●●○</div>
+        </div>
+        <p class=dim style=margin-top:8px>Every question can be skipped.</p></aside>
+    </div>
+  </main>
+</section>
+</body>
+</html>

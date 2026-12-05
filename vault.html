@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Dayloom — Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel=stylesheet>
+<link rel=stylesheet href=styles.css>
+</head>
+<body>
+<section class=page id=vault>
+  <!-- BACKEND: GET /stories?type&q&tag&cursor · GET /search?q (full-text + vector) · GET /insights/week · GET /stories/on-this-day · POST /stories/:id/export -->
+  <header class=nav><a class=logo href=home.html><i></i>Dayloom</a>
+    <nav><a href=home.html>Home</a><a href=create.html>Journal</a><a href=vault.html class=on>Vault</a><a href=templates.html>Studio</a></nav>
+    <a class=pill href=plans.html>Free · 10 uploads · 1 template</a><a class=av href=plans.html>R</a></header>
+  <main class=wrap>
+    <div class=side>
+      <aside class=card style=align-self:start><input placeholder="Search…">
+        <div style="margin:12px 0;line-height:2.2"><b>All memories</b><br>Days<br>Weeks<br>Months<br>Trips<br>Favourites</div>
+        <p class=lab>Tags</p>
+        <div class=row style=margin-top:6px><span class=chip>#family</span><span class=chip>#cafe</span><span class=chip>#travel</span></div>
+      </aside>
+      <div>
+        <div class=row style=margin-bottom:14px>
+          <h1 style=font-size:34px>Your vault</h1><span class="chip on" style=margin-left:auto>Timeline</span><span class=chip>Calendar</span></div>
+        <div class=card style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
+          <div class="ph p6" style="width:120px;min-height:80px"></div>
+          <div><span class=lab>On this day · 1 year ago</span>
+            <h2 style=font-size:24px>A slow Saturday by the lake</h2><span class=dim>You wrote: “The kids raced down the hill.”</span></div>
+        </div>
+        <div class=g3><a class=card href=editor.html style="padding:8px">
+          <div class="ph p1" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">Slow &amp; sunny Saturday</b><span class=dim>Day · 8 Nov</span></a><a class=card href=editor.html style="padding:8px">
+          <div class="ph p8" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">Weekend away</b><span class=dim>Trip · 3 days</span></a><a class=card href=editor.html style="padding:8px">
+          <div class="ph p7" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">October in 31 days</b><span class=dim>Month · Oct</span></a><a class=card href=editor.html style="padding:8px">
+          <div class="ph p2" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">Coffee with Priya</b><span class=dim>Day · 2 Nov</span></a><a class=card href=editor.html style="padding:8px">
+          <div class="ph p3" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">A week of small wins</b><span class=dim>Week · 27 Oct</span></a><a class=card href=editor.html style="padding:8px">
+          <div class="ph p5" style=min-height:100px></div>
+          <b style="display:block;margin-top:8px">Beach morning</b><span class=dim>Day · 19 Oct</span></a></div>
+        <div class=card style=margin-top:16px><b>This week</b> <span class=dim>· most energy: Saturday</span>
+          <div class=bar style=margin-top:10px><i style=height:45%></i><i style=height:65%></i><i style=height:35%></i><i style=height:55%></i><i style=height:80%></i><i class=h style=height:100%></i><i style=height:70%></i></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+</body>
+</html>
