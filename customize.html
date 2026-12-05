@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Dayloom — Studio · Customise</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel=stylesheet>
+<link rel=stylesheet href=styles.css>
+</head>
+<body>
+<section class=page id=s-edit>
+  <!-- BACKEND: GET /assets?source=uploads|vault · POST /designs {templateId, slots[], title, colors} · POST /captions {designId|storyId, tone} · autosave PATCH /designs/:id -->
+  <header class=nav><a class=logo href=home.html><i></i>Dayloom</a>
+    <nav><a href=home.html>Home</a><a href=create.html>Journal</a><a href=vault.html>Vault</a><a href=templates.html class=on>Studio</a></nav>
+    <a class=pill href=plans.html>Free · 10 uploads · 1 template</a><a class=av href=plans.html>R</a></header>
+  <main class=wrap>
+    <div class=step><span class=on><b>1</b>Pick a design</span><span class=on><b>2</b>Make it yours</span><span><b>3</b>Export</span></div>
+    <div class=tri>
+      <aside>
+        <div class=row style=margin-bottom:10px><span class="chip on">Uploads</span><span class=chip>Vault</span></div>
+        <div class=g2 style="gap:10px">
+          <div class="ph p1" style=min-height:70px></div>
+          <div class="ph p2" style=min-height:70px></div>
+          <div class="ph p3" style=min-height:70px></div>
+          <div class="ph p4" style=min-height:70px></div>
+          <div class="ph p5" style=min-height:70px></div>
+          <div class="ph p6" style=min-height:70px></div>
+        </div>
+        <p class=dim style=margin-top:8px>Tap a photo to place it</p></aside>
+      <div class=phone>
+        <div class="tpl t1">
+          <div class="ph p1"></div>
+          <h3>Slow &amp; <i>sunny.</i></h3></div>
+      </div>
+      <aside>
+        <div class=row style=margin-bottom:12px><span class=chip>Text</span><span class=chip>Style</span><span class="chip on">Captions</span></div>
+        <b>Title</b><input value="Slow &amp; sunny." style="margin:6px 0 12px"><b>Colours</b>
+        <div class=sw style="margin:6px 0 12px"><i style=background:var(--coral)></i><i style=background:var(--amber)></i><i style=background:var(--teal)></i><i style=background:var(--lav)></i><i style=background:var(--ink)></i></div>
+        <b>Caption ideas</b>
+        <div class="cap on" style=margin-top:8px><span class=lab>Heartfelt</span><br>Slow ride, strong coffee, the whole family outside. Days like this are the point.</div>
+        <div class=cap><span class=lab style=color:var(--teal)>Short &amp; sweet</span><br>Sunny. Slow. Perfect.</div>
+        <a class="btn w" href=export.html>Continue to export</a></aside>
+    </div>
+  </main>
+</section>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Dayloom — Studio · Export</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel=stylesheet>
+<link rel=stylesheet href=styles.css>
+</head>
+<body>
+<section class=page id=s-export>
+  <!-- BACKEND: POST /renders {designId, format} → job → GET /renders/:id (PNG url) · ledger: generation +1 · GET /usage · POST /billing/checkout -->
+  <header class=nav><a class=logo href=home.html><i></i>Dayloom</a>
+    <nav><a href=home.html>Home</a><a href=create.html>Journal</a><a href=vault.html>Vault</a><a href=templates.html class=on>Studio</a></nav>
+    <a class=pill href=plans.html>Free · 10 uploads · 1 template</a><a class=av href=plans.html>R</a></header>
+  <main class=wrap>
+    <div class=step><span class=on><b>1</b>Pick a design</span><span class=on><b>2</b>Make it yours</span><span class=on><b>3</b>Export</span></div>
+    <div class=g2 style=align-items:start>
+      <div class=phone>
+        <div class="tpl t1">
+          <div class="ph p1"></div>
+          <h3>Slow &amp; <i>sunny.</i></h3></div>
+      </div>
+      <div>
+        <div class=card>
+          <h2 style=font-size:26px>Your post is ready</h2>
+          <div style="margin:12px 0;line-height:2.1"><label><input type=radio name=f checked> <b>Story</b> <span class=dim>1080 × 1920</span></label><br><label><input type=radio name=f> <b>Post</b> <span class=dim>1080 × 1350</span></label><br><label><input type=radio name=f> <b>Square</b> <span class=dim>1080 × 1080</span></label></div>
+          <div class=row><a class=btn href=export.html>Download PNG</a><a class="btn o" href=export.html>Copy caption</a></div>
+        </div>
+        <div class=card style="margin:14px 0"><span class=lab>Caption</span>
+          <p>Slow ride, strong coffee, the whole family outside. Days like this are the point.</p></div>
+        <div class=lock><span class=lab style=color:var(--amber)>Free generation used</span>
+          <h2 style="font-size:24px;margin:4px 0">Want another design?</h2>
+          <p style=color:#c9c8e4;margin-bottom:12px>First generation was free. More designs are pay-per-template.</p><a class=btn href=plans.html>Generate another design</a></div>
+      </div>
+    </div>
+  </main>
+</section>
+</body>
+</html>
