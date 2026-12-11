@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
@@ -30,6 +31,6 @@ async def dispose_engine() -> None:
 async def get_db_session() -> AsyncIterator[AsyncSession]:
     factory = get_session_factory()
     if factory is None:
-        raise RuntimeError("DATABASE_URL is not configured")
+        raise HTTPException(status_code=503, detail="Database is not configured")
     async with factory() as session:
         yield session

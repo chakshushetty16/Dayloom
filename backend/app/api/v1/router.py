@@ -2,11 +2,22 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, health, jobs, media, memories, stories, studio, users
+from app.api.v1.endpoints import (
+    auth,
+    google_drive,
+    health,
+    jobs,
+    media,
+    memories,
+    stories,
+    studio,
+    users,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
+api_router.include_router(google_drive.router)
 api_router.include_router(users.router)
 api_router.include_router(media.router)
 api_router.include_router(memories.router)

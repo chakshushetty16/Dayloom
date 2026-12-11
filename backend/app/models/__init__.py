@@ -1,5 +1,6 @@
 """SQLAlchemy models; importing this module registers all metadata for Alembic."""
 
+from app.models.auth_session import AuthSession, OAuthState
 from app.models.design import Design, DesignRevision
 from app.models.drive_connection import DriveConnection
 from app.models.job import GenerationJob
@@ -20,6 +21,8 @@ __all__ = [
     "Design",
     "DesignRevision",
     "DriveConnection",
+    "AuthSession",
+    "OAuthState",
     "GenerationJob",
     "MediaAsset",
     "MediaMetadata",
