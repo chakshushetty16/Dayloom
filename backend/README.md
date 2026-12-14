@@ -1,11 +1,9 @@
 # Dayloom backend
 
-This directory contains the backend foundation for Dayloom as a modular
-FastAPI application. It is intentionally independent of the existing static
-HTML/CSS frontend. The frontend has no API client or finalized contract today;
-comments in `create.html`, `login.html`, `customize.html`, and `templates.html`
-describe tentative future routes. Those assumptions are recorded here rather
-than treated as implemented behavior.
+This directory contains Dayloom's modular FastAPI backend. The existing React
+frontend in `../Front_end` currently uses static examples for My Journal and
+does not yet have an API client; the stable Phase 3 API is documented here for
+the next frontend integration pass.
 
 ## What works today
 
@@ -27,8 +25,9 @@ than treated as implemented behavior.
   configurable size limits, safe filenames, SHA-256, EXIF/audio metadata,
   retryable/idempotent upload records, and authenticated preview streaming.
 - Explicit storage and AI provider interfaces and optional Celery configuration.
-- Domain route modules are registered. Unimplemented operations return 501 and
-  never pretend that a feature succeeded.
+- My Journal collections, memories, ordered media associations, contextual
+  questions and answers, filtering, and chronological timeline APIs are
+  implemented with per-user ownership checks.
 
 AI calls, story generation, designs, and background jobs are still deferred.
 The media processing retry route returns 503 until a processing dispatcher is
@@ -82,9 +81,12 @@ Docker Compose. Versions are pinned in `pyproject.toml`.
 - `media_assets` hold owner-scoped Drive references, category, SHA-256,
   idempotency key, and processing state; original binaries never enter
   PostgreSQL. `media_metadata` stores extracted JSON metadata.
-- `memory_collections` support day, week, month, and trip groupings. Items,
-  ordered media links, optional questions, and user answers cascade with their
-  parent records.
+- `memory_collections` support day, week, month, and trip groupings.
+  `memory_items` belong to a user and optionally a collection. Deleting a
+  collection leaves its memories standalone. Ordered `memory_item_media` links
+  reference existing media rows only; detaching or deleting a memory never
+  deletes its original Drive file. `memory_questions` and `memory_answers`
+  cascade with their memory/question.
 - `stories` optionally reference a collection and hold editable JSON content;
   revisions cascade from the story. If a collection is deleted, stories remain
   and their collection reference is cleared.
@@ -93,9 +95,9 @@ Docker Compose. Versions are pinned in `pyproject.toml`.
 - `generation_jobs` track future asynchronous work and JSON inputs/results.
 
 UUIDs are used for record IDs; timestamps are timezone-aware. JSON columns use
-JSONB on PostgreSQL. Check constraints restrict collection, processing, story,
-design, and job lifecycle values. Repositories demonstrate owner-filtered
-lookups; endpoint authorization must be added before data operations are exposed.
+JSONB on PostgreSQL. Check constraints restrict collection, question, media,
+processing, story, design, and job values. All journal routes obtain the owner
+from the authenticated session; caller-supplied user IDs are not accepted.
 
 ## API organization
 
@@ -109,12 +111,161 @@ All routes are under the configurable `/api/v1` prefix:
 | Drive | `GET /integrations/google/drive/status`, `/connect`, `/callback`, `POST /disconnect` | Separate Drive grant |
 | Media | `POST /media/upload`, `GET /media`, `GET /media/{id}`, `GET /media/{id}/preview`, `DELETE /media/{id}` | Owner checked upload/list/preview/delete |
 | Media | `POST /media/{id}/retry` | 503 until processing dispatcher is configured |
-| Journal | `GET /memories/collections` | 501 |
+| Journal collections | `POST/GET /memories/collections`, `GET/PATCH/DELETE /memories/collections/{id}` | Create, list, filter, edit, and delete; collection deletion preserves memories as standalone items |
+| Journal memories | `POST/GET /memories/items`, `GET/PATCH/DELETE /memories/items/{id}` | CRUD, search, date, collection, collection type, and media type filters |
+| Journal media | `POST/GET /memories/items/{id}/media`, `PATCH /memories/items/{id}/media/reorder`, `DELETE /memories/items/{id}/media/{media_id}` | Attach, order, and detach owned uploads without duplicating or deleting Drive files |
+| Journal questions | `POST/GET /memories/items/{id}/questions`, `PATCH/DELETE /memories/questions/{id}` | Custom typed prompts with order, required flag, and multiple-choice options |
+| Journal answers | `PUT /memories/questions/{id}/answer`, `GET /memories/items/{id}/answers` | Create/update the current user's answer and list prompts with answers |
+| Journal timeline | `GET /memories/timeline` | Oldest-to-newest memory page with collection, media metadata, and secure preview paths |
 | Stories | `GET /stories` | 501; no fake generation |
 | Studio | `GET /studio/templates` | 501 |
 | Jobs | `GET /jobs/{job_id}` | 501 |
 
 Swagger UI is available at `/docs` when the API is running.
+
+## Phase 3 — My Journal API
+
+Phase 3 extends the original collection and media-link tables with standalone
+memory fields, explicit ownership, optional collection covers, memory-level
+questions, answer data, and ordering constraints. The new migration is
+`0003_journal_memory_management`; it backfills existing memory rows from their
+collection owner/date and keeps all Phase 2 media rows and binaries intact.
+
+Memory dates are user-selected and remain separate from media `captured_at`.
+Collections use a required start date: day collections cover one date, weeks
+start Monday and cover seven days, months cover the calendar month, and trips
+may span a user-selected range. Memory times must be ordered. Collection
+deletion clears a memory's collection link; it does not delete the memory,
+media, or Drive file. Deleting a memory removes its media links, questions, and
+answers, while retaining media assets and their Drive files.
+
+Mutating requests use the existing cookie session and double-submit CSRF
+protection: send the `dayloom_access` and `dayloom_csrf` cookies, and copy the
+CSRF cookie into `X-CSRF-Token`. Every query is scoped to the signed-in user.
+Media responses include a relative `/api/v1/media/{id}/preview` URL; they never
+include a public or permanent Google Drive URL. Timeline order is ascending by
+`memory_date`, then creation time and UUID, so clients can group pages by date.
+
+Example collection and memory payloads:
+
+```json
+{
+  "title": "A week together",
+  "collection_type": "week",
+  "description": "Small moments from the week",
+  "start_date": "2026-12-07"
+}
+```
+
+```json
+{
+  "title": "Coffee after the museum",
+  "collection_id": "<collection-uuid>",
+  "description": "A rainy afternoon downtown",
+  "notes": "We stayed until closing.",
+  "memory_date": "2026-12-08",
+  "started_at": "2026-12-08T14:00:00Z",
+  "ended_at": "2026-12-08T16:00:00Z",
+  "location_name": "Central museum",
+  "metadata": {"weather_note": "rainy"}
+}
+```
+
+Example calls (replace the cookie placeholders and IDs locally):
+
+```bash
+curl -X POST http://localhost:8000/api/v1/memories/collections \\
+  -b 'dayloom_access=<access>; dayloom_csrf=<csrf>' \\
+  -H 'X-CSRF-Token: <csrf>' -H 'Content-Type: application/json' \\
+  -d '{"title":"A week together","collection_type":"week","start_date":"2026-12-07"}'
+
+curl -X POST http://localhost:8000/api/v1/memories/items \\
+  -b 'dayloom_access=<access>; dayloom_csrf=<csrf>' \\
+  -H 'X-CSRF-Token: <csrf>' -H 'Content-Type: application/json' \\
+  -d '{"title":"Coffee after the museum","memory_date":"2026-12-08","notes":"We stayed until closing."}'
+
+curl -X POST http://localhost:8000/api/v1/memories/items/<memory-id>/media \\
+  -b 'dayloom_access=<access>; dayloom_csrf=<csrf>' \\
+  -H 'X-CSRF-Token: <csrf>' -H 'Content-Type: application/json' \\
+  -d '{"media_ids":["<existing-media-id>"]}'
+
+curl 'http://localhost:8000/api/v1/memories/timeline?date_from=2026-12-01&date_to=2026-12-31&page=1&page_size=25' \\
+  -b 'dayloom_access=<access>'
+```
+
+Create prompts at `POST /api/v1/memories/items/{memory_id}/questions` with
+`question_text`, `question_type` (`text`, `long_text`, `date`, `location`, or
+`multiple_choice`), `display_order`, `is_required`, and `options` for
+multiple-choice prompts. Submit or update an answer with
+`PUT /api/v1/memories/questions/{question_id}/answer` and
+`{"answer_text":"The best part was seeing everyone."}`. Date answers must use
+`YYYY-MM-DD`; multiple-choice answers must match a declared option.
+
+The current `Front_end/src/pages/VaultPage.jsx`, `CreatePage.jsx`, and
+`EditorPage.jsx` are visual mockups and contain no journal API calls. This phase
+leaves their existing appearance intact and documents the backend contract;
+connecting those screens is a separate frontend task.
+
+### Migration and test commands
+
+From `backend/`, with the local `.env` configured and PostgreSQL running:
+
+```bash
+docker compose up -d postgres
+source .venv/bin/activate
+alembic upgrade head
+pytest -q
+ruff check app tests alembic/versions
+```
+
+The Phase 3 tests use the same isolated test-database fixture as the existing
+suite and do not require live Google credentials.
+
+### PostgreSQL inspection queries
+
+Run `docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`
+from `backend/`, then use the following queries. To inspect a particular
+memory or upload, replace the UUID filter value.
+
+```sql
+-- 1. Existing media assets
+SELECT id, user_id, original_filename, mime_type, category, file_size,
+       captured_at, processing_status, created_at
+FROM media_assets
+ORDER BY created_at DESC;
+
+-- 2. Media metadata (including image dimensions when extractable)
+SELECT m.id, m.original_filename, m.captured_at, md.metadata
+FROM media_assets AS m
+LEFT JOIN media_metadata AS md ON md.media_id = m.id
+WHERE m.id = '<media-uuid>';
+
+-- 3. Memory collections
+SELECT id, user_id, title, collection_type, start_date, end_date, cover_media_id
+FROM memory_collections
+ORDER BY start_date DESC NULLS LAST, created_at DESC;
+
+-- 4. Memory items
+SELECT id, user_id, collection_id, title, memory_date, started_at, ended_at,
+       location_name, notes, metadata
+FROM memory_items
+ORDER BY memory_date, created_at;
+
+-- 5. Memory-to-media relationships
+SELECT link.memory_item_id, link.media_id, link.position, media.original_filename,
+       media.captured_at
+FROM memory_item_media AS link
+JOIN media_assets AS media ON media.id = link.media_id
+ORDER BY link.memory_item_id, link.position;
+
+-- 6. Questions and answers
+SELECT item.id AS memory_id, question.id AS question_id, question.question,
+       question.question_type, question.display_order, answer.answer, answer.answer_data
+FROM memory_questions AS question
+LEFT JOIN memory_items AS item ON item.id = question.memory_item_id
+LEFT JOIN memory_answers AS answer ON answer.question_id = question.id
+ORDER BY item.memory_date, question.display_order;
+```
 
 ## Google Cloud setup
 
