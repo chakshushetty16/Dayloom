@@ -1,10 +1,22 @@
-import { AppLink } from '../components/AppLink';
+import { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
 
 export function PlansPage() {
+  const isAllPages = useContext(AllPagesContext);
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
+
   return (
     <section className="page" id="plans">
-      {/* BACKEND: GET /me · GET /usage · GET /billing/portal · POST /billing/checkout · POST /account/export · DELETE /account */}
+      {/* BACKEND: GET /api/v1/auth/me · POST /api/v1/auth/logout · GET /usage · GET /billing/portal · POST /billing/checkout · POST /account/export · DELETE /account */}
       <Nav active="home" />
       <main className="wrap">
         <p className="lab">Plan &amp; account</p>
@@ -44,6 +56,11 @@ export function PlansPage() {
         </div>
         <div className="card">
           <b>Account</b>
+          {!isAllPages && user?.email && (
+            <p className="dim" style={{ marginTop: 4 }}>
+              Signed in as {user.email}
+            </p>
+          )}
           <div className="row" style={{ marginTop: 10 }}>
             <AppLink className="btn o" page="plans">
               Export all my data
@@ -51,9 +68,15 @@ export function PlansPage() {
             <AppLink className="btn o" page="plans">
               Delete account
             </AppLink>
-            <AppLink className="btn o" page="login">
-              Sign out
-            </AppLink>
+            {isAllPages ? (
+              <AppLink className="btn o" page="login">
+                Sign out
+              </AppLink>
+            ) : (
+              <button type="button" className="btn o" onClick={handleSignOut}>
+                Sign out
+              </button>
+            )}
           </div>
           <p className="dim" style={{ marginTop: 8 }}>
             Private by default. Nothing is public unless you export it.

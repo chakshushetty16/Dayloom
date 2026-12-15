@@ -1,6 +1,14 @@
-import { AppLink } from './AppLink';
+import { useContext } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import { AllPagesContext, AppLink } from './AppLink';
 
 export function Nav({ active }) {
+  const isAllPages = useContext(AllPagesContext);
+  const { user } = useAuth();
+  const avatarLabel = isAllPages
+    ? 'R'
+    : (user?.full_name || user?.email || 'R').trim().charAt(0).toUpperCase();
+
   return (
     <header className="nav">
       <AppLink className="logo" page="home">
@@ -24,8 +32,8 @@ export function Nav({ active }) {
       <AppLink className="pill" page="plans">
         Free · 10 uploads · 1 template
       </AppLink>
-      <AppLink className="av" page="plans">
-        R
+      <AppLink className="av" page="plans" title={user?.email || 'Account'}>
+        {avatarLabel}
       </AppLink>
     </header>
   );
