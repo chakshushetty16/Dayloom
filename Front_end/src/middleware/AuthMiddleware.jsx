@@ -51,13 +51,14 @@ export function AuthCheckingScreen() {
  */
 export function LandingAuthMiddleware() {
   const { status } = useAuth();
+  const location = useLocation();
 
   if (status === 'checking') {
     return <AuthCheckingScreen />;
   }
 
   if (status === 'authenticated') {
-    return <Navigate to="/home" replace />;
+    return <Navigate to={`/home${location.search}`} replace />;
   }
 
   return <Outlet />;

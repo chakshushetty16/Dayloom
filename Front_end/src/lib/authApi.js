@@ -24,7 +24,12 @@ export function getCookie(name, cookieSource = globalThis.document?.cookie ?? ''
   return '';
 }
 
-async function readErrorMessage(response, fallback) {
+export function buildCsrfHeaders(cookieSource = globalThis.document?.cookie ?? '') {
+  const csrf = getCookie(CSRF_COOKIE_NAME, cookieSource);
+  return csrf ? { 'X-CSRF-Token': csrf } : {};
+}
+
+export async function readErrorMessage(response, fallback) {
   try {
     const body = await response.json();
     if (body?.error?.message) return body.error.message;
@@ -33,11 +38,6 @@ async function readErrorMessage(response, fallback) {
     // Non-JSON error bodies fall back to a generic status message.
   }
   return fallback;
-}
-
-function buildCsrfHeaders(cookieSource) {
-  const csrf = getCookie(CSRF_COOKIE_NAME, cookieSource);
-  return csrf ? { 'X-CSRF-Token': csrf } : {};
 }
 
 export async function fetchCurrentUser(fetchImpl = globalThis.fetch) {
