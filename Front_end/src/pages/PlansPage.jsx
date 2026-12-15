@@ -1,10 +1,26 @@
-import { AppLink } from '../components/AppLink';
+import { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { AllPagesContext, AppLink } from '../components/AppLink';
+import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
+import { UserAvatar } from '../components/UserAvatar';
+import { useDriveConnection } from '../hooks/useDriveConnection';
 
 export function PlansPage() {
+  const isAllPages = useContext(AllPagesContext);
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const drive = useDriveConnection({ enabled: !isAllPages });
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
+
   return (
     <section className="page" id="plans">
-      {/* BACKEND: GET /me · GET /usage · GET /billing/portal · POST /billing/checkout · POST /account/export · DELETE /account */}
+      {/* BACKEND: GET /api/v1/auth/me · POST /api/v1/auth/logout · GET/POST /api/v1/integrations/google/drive/* */}
       <Nav active="home" />
       <main className="wrap">
         <p className="lab">Plan &amp; account</p>
@@ -32,6 +48,7 @@ export function PlansPage() {
             <p className="mut">Only when you generate another design.</p>
           </div>
         </div>
+        {!isAllPages && <DriveSetupCard drive={drive} allowDisconnect />}
         <div className="card" style={{ marginBottom: 16 }}>
           <b>Your usage</b>
           <div className="row" style={{ marginTop: 8 }}>
@@ -44,6 +61,15 @@ export function PlansPage() {
         </div>
         <div className="card">
           <b>Account</b>
+          {!isAllPages && user && (
+            <div className="row" style={{ marginTop: 10 }}>
+              <UserAvatar user={user} size={40} />
+              <div>
+                {user.full_name && <b style={{ display: 'block' }}>{user.full_name}</b>}
+                <span className="dim">{user.email}</span>
+              </div>
+            </div>
+          )}
           <div className="row" style={{ marginTop: 10 }}>
             <AppLink className="btn o" page="plans">
               Export all my data
@@ -51,9 +77,15 @@ export function PlansPage() {
             <AppLink className="btn o" page="plans">
               Delete account
             </AppLink>
-            <AppLink className="btn o" page="login">
-              Sign out
-            </AppLink>
+            {isAllPages ? (
+              <AppLink className="btn o" page="login">
+                Sign out
+              </AppLink>
+            ) : (
+              <button type="button" className="btn o" onClick={handleSignOut}>
+                Sign out
+              </button>
+            )}
           </div>
           <p className="dim" style={{ marginTop: 8 }}>
             Private by default. Nothing is public unless you export it.

@@ -1,10 +1,17 @@
-import { AppLink } from '../components/AppLink';
+import { useContext } from 'react';
+import { AllPagesContext, AppLink } from '../components/AppLink';
+import { DrivePhotoSection } from '../components/DrivePhotoSection';
+import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
+import { useDriveConnection } from '../hooks/useDriveConnection';
 
 export function VaultPage() {
+  const isAllPages = useContext(AllPagesContext);
+  const drive = useDriveConnection({ enabled: !isAllPages });
+
   return (
     <section className="page" id="vault">
-      {/* BACKEND: GET /stories?type&q&tag&cursor · GET /search?q (full-text + vector) · GET /insights/week · GET /stories/on-this-day · POST /stories/:id/export */}
+      {/* BACKEND: GET /api/v1/media · GET /api/v1/media/{id}/preview · GET /api/v1/integrations/google/drive/status */}
       <Nav active="vault" />
       <main className="wrap">
         <div className="side">
@@ -38,9 +45,20 @@ export function VaultPage() {
               </span>
               <span className="chip">Calendar</span>
             </div>
+            {!isAllPages && (
+              <>
+                <DriveSetupCard drive={drive} compact />
+                <DrivePhotoSection
+                  drive={drive}
+                  heading="Drive photo previews"
+                  emptyText="Upload a photo to see live authenticated previews streamed from Google Drive."
+                  columnsClass="g3"
+                />
+              </>
+            )}
             <div
               className="card"
-              style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 16 }}
+              style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 16, marginBottom: 16 }}
             >
               <div className="ph p6" style={{ width: 120, minHeight: 80 }} />
               <div>

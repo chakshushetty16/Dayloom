@@ -1,14 +1,28 @@
-import { AppLink } from '../components/AppLink';
+import { useContext } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import { AllPagesContext, AppLink } from '../components/AppLink';
+import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
+import { useDriveConnection } from '../hooks/useDriveConnection';
 
 export function HomePage() {
+  const isAllPages = useContext(AllPagesContext);
+  const { user } = useAuth();
+  const drive = useDriveConnection({ enabled: !isAllPages });
+  const firstName = user?.full_name?.trim().split(/\s+/)[0];
+
   return (
     <section className="page" id="home">
-      {/* BACKEND: GET /me (plan + usage) · GET /stories?limit=4 */}
+      {/* BACKEND: GET /api/v1/auth/me · GET /api/v1/integrations/google/drive/status · GET /stories?limit=4 */}
       <Nav active="home" />
       <main className="wrap">
-        <p className="lab">Good evening</p>
+        <p className="lab">{!isAllPages && firstName ? `Good evening, ${firstName}` : 'Good evening'}</p>
         <h1 style={{ fontSize: 40 }}>What would you like to do today?</h1>
+        {!isAllPages && (
+          <div style={{ marginTop: 18 }}>
+            <DriveSetupCard drive={drive} compact />
+          </div>
+        )}
         <div className="g2" style={{ margin: '20px 0' }}>
           <AppLink className="card" page="create">
             <div className="ph p1" style={{ minHeight: 150 }} />
