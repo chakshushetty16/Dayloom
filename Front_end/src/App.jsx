@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ThemeProvider } from './theme/ThemeContext';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
 import { CreatePage } from './pages/CreatePage';
@@ -13,12 +15,12 @@ import { PlansPage } from './pages/PlansPage';
 import { AllPages } from './pages/AllPages';
 
 const TITLES = {
-  '/': 'Dayloom — Login',
-  '/index.html': 'Dayloom — Login',
-  '/login': 'Dayloom — Login',
-  '/login.html': 'Dayloom — Login',
-  '/home': 'Dayloom — Home',
-  '/home.html': 'Dayloom — Home',
+  '/': 'Dayloom — Keep the days that feel like you',
+  '/index.html': 'Dayloom — Keep the days that feel like you',
+  '/login': 'Dayloom — Sign in',
+  '/login.html': 'Dayloom — Sign in',
+  '/home': 'Dayloom — Today',
+  '/home.html': 'Dayloom — Today',
   '/create': 'Dayloom — Journal · Add photos',
   '/create.html': 'Dayloom — Journal · Add photos',
   '/generating': 'Dayloom — Journal · Generating',
@@ -43,7 +45,7 @@ function TitleAndScrollSync() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = TITLES[pathname] || 'Dayloom — Login';
+    document.title = TITLES[pathname] || 'Dayloom';
     window.scrollTo(0, 0);
   }, [pathname]);
 
@@ -52,36 +54,38 @@ function TitleAndScrollSync() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <TitleAndScrollSync />
-      <Routes>
-        <Route path="/" element={<LoginPage />} />
-        <Route path="/index.html" element={<LoginPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/login.html" element={<LoginPage />} />
-        <Route path="/home" element={<HomePage />} />
-        <Route path="/home.html" element={<HomePage />} />
-        <Route path="/create" element={<CreatePage />} />
-        <Route path="/create.html" element={<CreatePage />} />
-        <Route path="/generating" element={<GeneratingPage />} />
-        <Route path="/generating.html" element={<GeneratingPage />} />
-        <Route path="/editor" element={<EditorPage />} />
-        <Route path="/editor.html" element={<EditorPage />} />
-        <Route path="/vault" element={<VaultPage />} />
-        <Route path="/vault.html" element={<VaultPage />} />
-        <Route path="/templates" element={<TemplatesPage />} />
-        <Route path="/templates.html" element={<TemplatesPage />} />
-        <Route path="/customize" element={<CustomizePage />} />
-        <Route path="/customize.html" element={<CustomizePage />} />
-        <Route path="/export" element={<ExportPage />} />
-        <Route path="/export.html" element={<ExportPage />} />
-        <Route path="/plans" element={<PlansPage />} />
-        <Route path="/plans.html" element={<PlansPage />} />
-        <Route path="/all-pages" element={<AllPages />} />
-        <Route path="/all-pages.html" element={<AllPages />} />
-        <Route path="*" element={<LoginPage />} />
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <TitleAndScrollSync />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/index.html" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login.html" element={<LoginPage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/home.html" element={<HomePage />} />
+          <Route path="/create" element={<CreatePage />} />
+          <Route path="/create.html" element={<CreatePage />} />
+          <Route path="/generating" element={<GeneratingPage />} />
+          <Route path="/generating.html" element={<GeneratingPage />} />
+          <Route path="/editor" element={<EditorPage />} />
+          <Route path="/editor.html" element={<EditorPage />} />
+          <Route path="/vault" element={<VaultPage />} />
+          <Route path="/vault.html" element={<VaultPage />} />
+          <Route path="/templates" element={<TemplatesPage />} />
+          <Route path="/templates.html" element={<TemplatesPage />} />
+          <Route path="/customize" element={<CustomizePage />} />
+          <Route path="/customize.html" element={<CustomizePage />} />
+          <Route path="/export" element={<ExportPage />} />
+          <Route path="/export.html" element={<ExportPage />} />
+          <Route path="/plans" element={<PlansPage />} />
+          <Route path="/plans.html" element={<PlansPage />} />
+          <Route path="/all-pages" element={<AllPages />} />
+          <Route path="/all-pages.html" element={<AllPages />} />
+          <Route path="*" element={<LandingPage />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

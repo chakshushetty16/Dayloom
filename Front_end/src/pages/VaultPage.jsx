@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function VaultPage() {
   return (
-    <section className="page" id="vault">
+    <section className="page app-page" id="vault">
       {/* BACKEND: GET /stories?type&q&tag&cursor · GET /search?q (full-text + vector) · GET /insights/week · GET /stories/on-this-day · POST /stories/:id/export */}
       <Nav active="vault" />
       <main className="wrap">

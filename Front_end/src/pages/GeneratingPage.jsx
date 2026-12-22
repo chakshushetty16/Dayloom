@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function GeneratingPage() {
   return (
-    <section className="page" id="generating">
+    <section className="page app-page" id="generating">
       {/* BACKEND: POST /stories → {jobId} · GET /jobs/:id (status + progress; poll or SSE) · when done → redirect to /stories/:id */}
       <Nav active="journal" />
       <main className="wrap" style={{ maxWidth: 720, textAlign: 'center' }}>

@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function EditorPage() {
   return (
-    <section className="page" id="j-editor">
+    <section className="page app-page" id="j-editor">
       {/* BACKEND: GET/PATCH /stories/:id (autosave + version) · POST /stories/:id/regenerate · PUT /stories/:id/answers · POST /stories/:id/save */}
       <Nav active="journal" />
       <main className="wrap">

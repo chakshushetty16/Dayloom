@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function ExportPage() {
   return (
-    <section className="page" id="s-export">
+    <section className="page app-page" id="s-export">
       {/* BACKEND: POST /renders {designId, format} → job → GET /renders/:id (PNG url) · ledger: generation +1 · GET /usage · POST /billing/checkout */}
       <Nav active="studio" />
       <main className="wrap">

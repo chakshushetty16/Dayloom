@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function CustomizePage() {
   return (
-    <section className="page" id="s-edit">
+    <section className="page app-page" id="s-edit">
       {/* BACKEND: GET /assets?source=uploads|vault · POST /designs {templateId, slots[], title, colors} · POST /captions {designId|storyId, tone} · autosave PATCH /designs/:id */}
       <Nav active="studio" />
       <main className="wrap">

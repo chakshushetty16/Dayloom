@@ -1,9 +1,12 @@
 import { AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
+import { useTheme } from '../theme/ThemeContext';
 
 export function PlansPage() {
+  const { signOutDemo } = useTheme();
+
   return (
-    <section className="page" id="plans">
+    <section className="page app-page" id="plans">
       {/* BACKEND: GET /me · GET /usage · GET /billing/portal · POST /billing/checkout · POST /account/export · DELETE /account */}
       <Nav active="home" />
       <main className="wrap">
@@ -51,7 +54,7 @@ export function PlansPage() {
             <AppLink className="btn o" page="plans">
               Delete account
             </AppLink>
-            <AppLink className="btn o" page="login">
+            <AppLink className="btn o" page="login" onClick={signOutDemo}>
               Sign out
             </AppLink>
           </div>

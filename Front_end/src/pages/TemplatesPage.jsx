@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function TemplatesPage() {
   return (
-    <section className="page" id="s-pick">
+    <section className="page app-page" id="s-pick">
       {/* BACKEND: GET /templates?format&type · POST /reference-requests (file + rights confirmation) · GET /usage (free generations left) */}
       <Nav active="studio" />
       <main className="wrap">
@@ -26,7 +26,7 @@ export function TemplatesPage() {
           <span className="chip">Week</span>
           <span className="chip">Month</span>
           <span className="chip">Trip</span>
-          <span className="pill" style={{ marginLeft: 'auto', color: '#1c8f85' }}>
+          <span className="pill" style={{ marginLeft: 'auto', color: 'var(--teal)' }}>
             1 free generation left
           </span>
         </div>

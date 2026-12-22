@@ -3,7 +3,7 @@ import { Nav } from '../components/Nav';
 
 export function CreatePage() {
   return (
-    <section className="page" id="j-create">
+    <section className="page app-page" id="j-create">
       {/* BACKEND: POST /uploads/sign → PUT to storage → POST /assets/complete · POST /stories {type,date,title,assetIds,note} · GET /usage */}
       <Nav active="journal" />
       <main className="wrap">
@@ -62,7 +62,7 @@ export function CreatePage() {
               <div
                 className="ph"
                 style={{
-                  background: '#fff',
+                  background: 'var(--surface-solid)',
                   border: '2px dashed var(--coral)',
                   display: 'grid',
                   placeItems: 'center',
