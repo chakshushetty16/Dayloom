@@ -1,16 +1,18 @@
 from sqlalchemy.orm import configure_mappers
 
 from app import models  # noqa: F401
-from app.core.config import get_settings
+from app.core.config import Settings
+from app.db import session as db_session
 from app.db.base import Base
 from app.db.session import create_engine_for_url, get_session_factory
 
 
 def test_session_factory_is_not_created_without_database(monkeypatch):
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    get_settings.cache_clear()
+    monkeypatch.setattr(db_session, "get_settings", lambda: Settings(_env_file=None))
+    get_session_factory.cache_clear()
 
     assert get_session_factory() is None
+    get_session_factory.cache_clear()
 
 
 def test_models_register_tables_and_relationships():
@@ -33,6 +35,8 @@ def test_models_register_tables_and_relationships():
         "designs",
         "design_revisions",
         "generation_jobs",
+        "auth_sessions",
+        "oauth_states",
     } == set(Base.metadata.tables)
 
 

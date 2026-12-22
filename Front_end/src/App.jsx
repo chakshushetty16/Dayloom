@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
 import { ThemeProvider } from './theme/ThemeContext';
+import {
+  GuestOnlyMiddleware,
+  LandingAuthMiddleware,
+  RequireAuthMiddleware,
+} from './middleware/AuthMiddleware';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
@@ -56,34 +62,42 @@ export function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <TitleAndScrollSync />
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/index.html" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/login.html" element={<LoginPage />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/home.html" element={<HomePage />} />
-          <Route path="/create" element={<CreatePage />} />
-          <Route path="/create.html" element={<CreatePage />} />
-          <Route path="/generating" element={<GeneratingPage />} />
-          <Route path="/generating.html" element={<GeneratingPage />} />
-          <Route path="/editor" element={<EditorPage />} />
-          <Route path="/editor.html" element={<EditorPage />} />
-          <Route path="/vault" element={<VaultPage />} />
-          <Route path="/vault.html" element={<VaultPage />} />
-          <Route path="/templates" element={<TemplatesPage />} />
-          <Route path="/templates.html" element={<TemplatesPage />} />
-          <Route path="/customize" element={<CustomizePage />} />
-          <Route path="/customize.html" element={<CustomizePage />} />
-          <Route path="/export" element={<ExportPage />} />
-          <Route path="/export.html" element={<ExportPage />} />
-          <Route path="/plans" element={<PlansPage />} />
-          <Route path="/plans.html" element={<PlansPage />} />
-          <Route path="/all-pages" element={<AllPages />} />
-          <Route path="/all-pages.html" element={<AllPages />} />
-          <Route path="*" element={<LandingPage />} />
-        </Routes>
+        <AuthProvider>
+          <TitleAndScrollSync />
+          <Routes>
+            <Route element={<LandingAuthMiddleware />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/index.html" element={<LandingPage />} />
+            </Route>
+            <Route element={<GuestOnlyMiddleware />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login.html" element={<LoginPage />} />
+            </Route>
+            <Route element={<RequireAuthMiddleware />}>
+              <Route path="/home" element={<HomePage />} />
+              <Route path="/home.html" element={<HomePage />} />
+              <Route path="/create" element={<CreatePage />} />
+              <Route path="/create.html" element={<CreatePage />} />
+              <Route path="/generating" element={<GeneratingPage />} />
+              <Route path="/generating.html" element={<GeneratingPage />} />
+              <Route path="/editor" element={<EditorPage />} />
+              <Route path="/editor.html" element={<EditorPage />} />
+              <Route path="/vault" element={<VaultPage />} />
+              <Route path="/vault.html" element={<VaultPage />} />
+              <Route path="/templates" element={<TemplatesPage />} />
+              <Route path="/templates.html" element={<TemplatesPage />} />
+              <Route path="/customize" element={<CustomizePage />} />
+              <Route path="/customize.html" element={<CustomizePage />} />
+              <Route path="/export" element={<ExportPage />} />
+              <Route path="/export.html" element={<ExportPage />} />
+              <Route path="/plans" element={<PlansPage />} />
+              <Route path="/plans.html" element={<PlansPage />} />
+            </Route>
+            <Route path="/all-pages" element={<AllPages />} />
+            <Route path="/all-pages.html" element={<AllPages />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
   );

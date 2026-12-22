@@ -1,8 +1,9 @@
 import { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useTheme } from '../theme/ThemeContext';
+import { useAuth } from '../auth/AuthContext';
 import { AllPagesContext, AppLink } from './AppLink';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { UserAvatar } from './UserAvatar';
 
 const NAV_ITEMS = [
   { page: 'home', label: 'Today', active: 'home', paths: ['/home', '/home.html'] },
@@ -24,10 +25,8 @@ const NAV_ITEMS = [
 export function Nav({ active }) {
   const isAllPages = useContext(AllPagesContext);
   const { pathname } = useLocation();
-  const { user } = useTheme();
-
+  const { user } = useAuth();
   const displayName = user?.full_name?.trim() || user?.email?.trim() || 'Account';
-  const initial = displayName.charAt(0).toUpperCase() || 'D';
 
   return (
     <header className="nav">
@@ -57,7 +56,7 @@ export function Nav({ active }) {
       <div className="nav-actions">
         <ThemeSwitcher />
         <AppLink className="plan-pill" page="plans">
-          {user?.plan || 'Free space'} <span aria-hidden="true">↗</span>
+          Free space <span aria-hidden="true">↗</span>
         </AppLink>
         <AppLink
           className="avatar-link"
@@ -65,7 +64,7 @@ export function Nav({ active }) {
           title={displayName}
           aria-label={`Account: ${displayName}`}
         >
-          <span className="av" aria-hidden="true">{initial}</span>
+          <UserAvatar user={user} forceFallback={isAllPages} />
         </AppLink>
       </div>
     </header>

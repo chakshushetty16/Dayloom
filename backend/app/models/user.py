@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from app.models.auth_session import AuthSession
     from app.models.design import Design
     from app.models.drive_connection import DriveConnection
     from app.models.job import GenerationJob
@@ -30,6 +31,9 @@ class User(TimestampMixin, Base):
     )
 
     oauth_accounts: Mapped[list["OAuthAccount"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True
+    )
+    auth_sessions: Mapped[list["AuthSession"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
     drive_connections: Mapped[list["DriveConnection"]] = relationship(

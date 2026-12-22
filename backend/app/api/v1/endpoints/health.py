@@ -1,15 +1,18 @@
 """Liveness and optional database readiness endpoint."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 
+from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory
 
 router = APIRouter(tags=["health"])
 
 
 @router.get("/health", summary="Check application and database health")
-async def health() -> dict[str, str]:
+async def health(settings: Settings = Depends(get_settings)) -> dict[str, str]:
+    if not settings.database_url_value:
+        return {"status": "healthy", "database": "not_configured", "service": "dayloom-backend"}
     factory = get_session_factory()
     if factory is None:
         return {"status": "healthy", "database": "not_configured", "service": "dayloom-backend"}

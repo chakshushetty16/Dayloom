@@ -19,12 +19,32 @@ class Settings(BaseSettings):
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
     google_redirect_uri: str | None = None
-    google_drive_scopes: str = ""
+    google_drive_redirect_uri: str | None = None
+    google_drive_scopes: str = "https://www.googleapis.com/auth/drive.file"
+    google_token_encryption_key: SecretStr | None = None
     drive_credentials_encryption_key: SecretStr | None = None
+    frontend_url: str = "http://localhost:3000"
+    backend_url: str = "http://localhost:8000"
+    access_token_expire_minutes: int = Field(default=15, gt=0, le=60)
+    refresh_token_expire_days: int = Field(default=30, gt=0, le=365)
     redis_url: SecretStr | None = None
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     log_level: str = "INFO"
-    max_upload_size_bytes: int = Field(default=50 * 1024 * 1024, gt=0)
+    max_upload_size_mb: int = Field(default=50, gt=0, le=4096)
+    allowed_media_types: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/heic",
+            "video/mp4",
+            "video/quicktime",
+            "audio/mpeg",
+            "audio/wav",
+            "audio/mp4",
+        ]
+    )
+    auth_rate_limit_per_minute: int = Field(default=10, gt=0, le=1000)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -32,6 +52,13 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator("allowed_media_types", mode="before")
+    @classmethod
+    def parse_allowed_media_types(cls, value: str | list[str]) -> str | list[str]:
+        if isinstance(value, str):
+            return [mime.strip().lower() for mime in value.split(",") if mime.strip()]
+        return [mime.lower() for mime in value]
 
     @field_validator("api_v1_prefix")
     @classmethod
@@ -43,6 +70,10 @@ class Settings(BaseSettings):
     @property
     def database_url_value(self) -> str | None:
         return self.database_url.get_secret_value() if self.database_url else None
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        return self.max_upload_size_mb * 1024 * 1024
 
 
 @lru_cache

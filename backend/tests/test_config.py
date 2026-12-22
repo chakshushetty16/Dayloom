@@ -16,6 +16,13 @@ def test_database_url_is_optional():
     assert settings.database_url_value is None
 
 
+def test_google_credentials_are_optional_at_startup():
+    settings = Settings(_env_file=None)
+
+    assert settings.google_client_id is None
+    assert settings.google_client_secret is None
+
+
 def test_settings_load_from_environment(monkeypatch):
     monkeypatch.setenv("APP_NAME", "Dayloom test")
     monkeypatch.setenv("CORS_ORIGINS", "https://journal.example")

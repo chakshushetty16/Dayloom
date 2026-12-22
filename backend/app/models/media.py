@@ -27,6 +27,8 @@ class MediaAsset(TimestampMixin, Base):
             name="processing_status_values",
         ),
         CheckConstraint("file_size > 0", name="file_size_positive"),
+        CheckConstraint("category IN ('photo', 'video', 'audio')", name="media_category_values"),
+        Index("ix_media_assets_user_idempotency_key", "user_id", "idempotency_key", unique=True),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -35,6 +37,7 @@ class MediaAsset(TimestampMixin, Base):
     )
     original_filename: Mapped[str] = mapped_column(String(512), nullable=False)
     mime_type: Mapped[str] = mapped_column(String(255), nullable=False)
+    category: Mapped[str] = mapped_column(String(16), nullable=False)
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
     storage_provider: Mapped[str] = mapped_column(String(50), nullable=False)
     storage_file_id: Mapped[str] = mapped_column(String(512), nullable=False)
@@ -43,6 +46,8 @@ class MediaAsset(TimestampMixin, Base):
         String(20), default="uploaded", server_default="uploaded", nullable=False
     )
     description: Mapped[str | None] = mapped_column(Text)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    content_sha256: Mapped[str | None] = mapped_column(String(64))
 
     user: Mapped[User] = relationship(back_populates="media_assets")
     metadata_record: Mapped["MediaMetadata | None"] = relationship(

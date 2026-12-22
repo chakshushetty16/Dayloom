@@ -1,9 +1,11 @@
 import { useContext } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { AmbientField } from '../components/AmbientField';
 import { AllPagesContext, AppLink } from '../components/AppLink';
+import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
 import { Tilt3D } from '../components/Tilt3D';
-import { useTheme } from '../theme/ThemeContext';
+import { useDriveConnection } from '../hooks/useDriveConnection';
 
 const MEMORY_CARDS = [
   { title: 'The softest Saturday', meta: 'DAY · 08 NOV', photo: 'p1', note: 'Sun on the long way home.' },
@@ -21,12 +23,13 @@ function Sparkle({ className = '' }) {
 
 export function HomePage() {
   const isAllPages = useContext(AllPagesContext);
-  const { user } = useTheme();
-  const rawName = user?.full_name?.trim().split(/\s+/)[0];
-  const firstName = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : '';
+  const { user } = useAuth();
+  const drive = useDriveConnection({ enabled: !isAllPages });
+  const firstName = user?.full_name?.trim().split(/\s+/)[0];
 
   return (
     <section className="page app-page" id="home">
+      {/* BACKEND: GET /api/v1/auth/me · GET /api/v1/integrations/google/drive/status · GET /stories?limit=4 */}
       <AmbientField count={20} disabled={isAllPages} />
       <Nav active="home" />
 
@@ -47,6 +50,12 @@ export function HomePage() {
             <span aria-hidden="true">＋</span> Start a story
           </AppLink>
         </div>
+
+        {!isAllPages && !drive.loading && !drive.connected && (
+          <div style={{ marginBottom: 24 }}>
+            <DriveSetupCard drive={drive} compact />
+          </div>
+        )}
 
         <Tilt3D className="dashboard-hero" maxTilt={2.5} lift={4} style={{ borderRadius: 34 }}>
           <div className="dashboard-hero-copy">

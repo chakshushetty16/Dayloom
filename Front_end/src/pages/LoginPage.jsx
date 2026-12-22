@@ -1,10 +1,11 @@
 import { useContext, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { AmbientField } from '../components/AmbientField';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { Tilt3D } from '../components/Tilt3D';
-import { useTheme } from '../theme/ThemeContext';
+import { getGoogleSignInUrl } from '../lib/authApi';
 
 const AUTH_ERROR_MESSAGES = {
   google_sign_in_failed: 'Google sign-in was cancelled or could not be completed. Please try again.',
@@ -14,49 +15,35 @@ const POLICY_COPY = {
   terms: {
     eyebrow: 'TERMS OF USE',
     title: 'Your space, your rules.',
-    body: 'Dayloom is currently running in interactive frontend preview mode. Memories and designs stay in your local browser session until backend authentication and cloud storage are connected.',
+    body: 'By signing in with Google you agree to use Dayloom lawfully and respect the rights of any photos you upload to your private Drive vault.',
   },
   privacy: {
     eyebrow: 'PRIVACY POLICY',
     title: 'Private by default.',
-    body: 'Nothing you upload or create is ever public unless you choose to export or share it. We store your selected color theme and optional preview display name locally in your browser.',
+    body: 'Nothing you upload or create is ever public unless you choose to export or share it. Color theme preferences are saved locally in your browser.',
   },
 };
 
 export function LoginPage() {
   const isAllPages = useContext(AllPagesContext);
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { signInDemo } = useTheme();
-
+  const { error: authCheckError } = useAuth();
   const [email, setEmail] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [formNotice, setFormNotice] = useState('');
   const [emailInvalid, setEmailInvalid] = useState(false);
-  const [isPending, setIsPending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [policyModal, setPolicyModal] = useState(null);
 
   const authErrorCode = searchParams.get('auth_error');
-  const errorMessage = authErrorCode
-    ? AUTH_ERROR_MESSAGES[authErrorCode] || 'Authentication failed. Please try again.'
-    : '';
+  const errorMessage =
+    (authErrorCode && (AUTH_ERROR_MESSAGES[authErrorCode] || 'Authentication failed. Please try again.')) ||
+    authCheckError ||
+    '';
 
   function clearNotice() {
     if (formNotice) setFormNotice('');
     if (emailInvalid) setEmailInvalid(false);
-  }
-
-  function enterSpace(profile) {
-    setIsPending(true);
-    signInDemo(profile);
-    window.setTimeout(() => {
-      if (isAllPages) {
-        window.location.hash = '#home';
-      } else {
-        navigate('/home');
-      }
-      setIsPending(false);
-    }, 320);
   }
 
   function handleGoogleSignIn() {
@@ -65,10 +52,8 @@ export function LoginPage() {
       setFormNotice('Please confirm you are 18 or older and agree to the Terms & Privacy Policy.');
       return;
     }
-    const guessedName = email.trim()
-      ? email.trim().split('@')[0].replace(/[._-]+/g, ' ')
-      : 'Rhea';
-    enterSpace({ full_name: guessedName, email: email.trim() || 'rhea@dayloom.app' });
+    setRedirecting(true);
+    window.location.assign(getGoogleSignInUrl());
   }
 
   function handleSubmit(event) {
@@ -87,15 +72,14 @@ export function LoginPage() {
       setFormNotice('Please confirm you are 18 or older and agree to the Terms & Privacy Policy.');
       return;
     }
-    clearNotice();
-    const display = trimmed.split('@')[0].replace(/[._-]+/g, ' ');
-    enterSpace({ full_name: display, email: trimmed });
+    setFormNotice('Email sign-in links are not enabled yet. Please continue with Google.');
   }
 
   const activePolicy = policyModal ? POLICY_COPY[policyModal] : null;
 
   return (
     <section className="page login-page" id="login">
+      {/* BACKEND: GET /api/v1/auth/google · GET /api/v1/auth/me · POST /api/v1/auth/refresh · POST /api/v1/auth/logout */}
       <AmbientField count={22} disabled={isAllPages} />
 
       <div className="login-topbar">
@@ -175,10 +159,10 @@ export function LoginPage() {
                   type="button"
                   className="google-button"
                   onClick={handleGoogleSignIn}
-                  disabled={isPending}
+                  disabled={redirecting}
                 >
                   <span className="google-g" aria-hidden="true">G</span>
-                  {isPending ? 'Opening your space…' : 'Continue with Google'}
+                  {redirecting ? 'Redirecting to Google…' : 'Continue with Google'}
                   <span className="button-arrow" aria-hidden="true">↗</span>
                 </button>
               )}
@@ -244,17 +228,16 @@ export function LoginPage() {
 
               {isAllPages ? (
                 <AppLink className="email-button" page="home">
-                  Enter your space <span aria-hidden="true">→</span>
+                  Email me a sign-in link <span aria-hidden="true">→</span>
                 </AppLink>
               ) : (
-                <button type="submit" className="email-button" disabled={isPending}>
-                  {isPending ? 'Opening your space…' : 'Email me a sign-in link'}
-                  <span aria-hidden="true">→</span>
+                <button type="submit" className="email-button">
+                  Email me a sign-in link <span aria-hidden="true">→</span>
                 </button>
               )}
 
               <p className="form-footnote">
-                No password to remember. Enters your local preview vault right away.
+                No password to remember. New here? Your private vault is created automatically.
               </p>
             </form>
           </Tilt3D>

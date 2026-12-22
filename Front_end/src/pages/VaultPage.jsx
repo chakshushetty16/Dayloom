@@ -1,10 +1,17 @@
-import { AppLink } from '../components/AppLink';
+import { useContext } from 'react';
+import { AllPagesContext, AppLink } from '../components/AppLink';
+import { DrivePhotoSection } from '../components/DrivePhotoSection';
+import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
+import { useDriveConnection } from '../hooks/useDriveConnection';
 
 export function VaultPage() {
+  const isAllPages = useContext(AllPagesContext);
+  const drive = useDriveConnection({ enabled: !isAllPages });
+
   return (
     <section className="page app-page" id="vault">
-      {/* BACKEND: GET /stories?type&q&tag&cursor · GET /search?q (full-text + vector) · GET /insights/week · GET /stories/on-this-day · POST /stories/:id/export */}
+      {/* BACKEND: GET /api/v1/media · GET /api/v1/media/{id}/preview · GET /api/v1/integrations/google/drive/status */}
       <Nav active="vault" />
       <main className="wrap">
         <div className="side">
@@ -32,15 +39,26 @@ export function VaultPage() {
           </aside>
           <div>
             <div className="row" style={{ marginBottom: 14 }}>
-              <h1 style={{ fontSize: 34 }}>Your vault</h1>
+              <h1 style={{ fontSize: 36 }}>Your vault</h1>
               <span className="chip on" style={{ marginLeft: 'auto' }}>
                 Timeline
               </span>
               <span className="chip">Calendar</span>
             </div>
+            {!isAllPages && (
+              <div style={{ display: 'grid', gap: 14 }}>
+                <DriveSetupCard drive={drive} compact />
+                <DrivePhotoSection
+                  drive={drive}
+                  heading="Drive photo previews"
+                  emptyText="Upload a photo to see live authenticated previews streamed from Google Drive."
+                  columnsClass="g3"
+                />
+              </div>
+            )}
             <div
               className="card"
-              style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 16 }}
+              style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 16, marginBottom: 16 }}
             >
               <div className="ph p6" style={{ width: 120, minHeight: 80 }} />
               <div>
@@ -50,40 +68,40 @@ export function VaultPage() {
               </div>
             </div>
             <div className="g3">
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p1" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>Slow &amp; sunny Saturday</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p1" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>Slow &amp; sunny Saturday</b>
                 <span className="dim">Day · 8 Nov</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p8" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>Weekend away</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p8" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>Weekend away</b>
                 <span className="dim">Trip · 3 days</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p7" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>October in 31 days</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p7" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>October in 31 days</b>
                 <span className="dim">Month · Oct</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p2" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>Coffee with Priya</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p2" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>Coffee with Priya</b>
                 <span className="dim">Day · 2 Nov</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p3" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>A week of small wins</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p3" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>A week of small wins</b>
                 <span className="dim">Week · 27 Oct</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 8 }}>
-                <div className="ph p5" style={{ minHeight: 100 }} />
-                <b style={{ display: 'block', marginTop: 8 }}>Beach morning</b>
+              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+                <div className="ph p5" style={{ minHeight: 110 }} />
+                <b style={{ display: 'block', marginTop: 10 }}>Beach morning</b>
                 <span className="dim">Day · 19 Oct</span>
               </AppLink>
             </div>
             <div className="card" style={{ marginTop: 16 }}>
               <b>This week</b> <span className="dim">· most energy: Saturday</span>
-              <div className="bar" style={{ marginTop: 10 }}>
+              <div className="bar" style={{ marginTop: 12 }}>
                 <i style={{ height: '45%' }} />
                 <i style={{ height: '65%' }} />
                 <i style={{ height: '35%' }} />
