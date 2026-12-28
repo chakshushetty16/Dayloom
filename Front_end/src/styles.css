@@ -818,8 +818,7 @@ input[type='radio'] {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card:hover .ph,
-.memory-tile:hover .memory-tile-photo {
+.card:hover .ph {
   transform: scale(1.035);
 }
 
@@ -2036,25 +2035,484 @@ html[data-theme='midnight'] .email-button {
 .memory-tile-photo {
   position: relative;
   height: 210px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--dark-card);
+}
+
+.memory-tile-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(12, 14, 26, 0.28) 0%, transparent 32%, transparent 62%, rgba(12, 14, 26, 0.42) 100%);
+}
+
+.memory-tile-bg {
+  position: absolute;
+  inset: -6%;
+  z-index: 0;
+  background: var(--img, none), linear-gradient(135deg, var(--a, #ffb84d), var(--b, #ff6b5a));
   background-size: cover;
   background-position: center;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+  will-change: transform;
+}
+
+.memory-tile-photo--sun .memory-tile-bg {
+  filter: saturate(1.12) contrast(1.04) brightness(0.92);
+  animation: mem-ken-sun 16s ease-in-out infinite alternate;
+}
+
+.memory-tile-photo--sea .memory-tile-bg {
+  filter: saturate(1.15) contrast(1.05) brightness(0.9);
+  animation: mem-ken-sea 18s ease-in-out infinite alternate;
+}
+
+.memory-tile-photo--coffee .memory-tile-bg {
+  filter: saturate(1.08) contrast(1.06) brightness(0.84);
+  animation: mem-ken-coffee 20s ease-in-out infinite alternate;
+}
+
+.memory-tile:hover .memory-tile-bg {
+  transform: scale(1.07);
+  filter: saturate(1.22) contrast(1.06) brightness(0.98);
 }
 
 .memory-tile-index,
 .memory-tile-open {
   position: absolute;
   top: 14px;
+  z-index: 4;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(20, 22, 36, 0.6);
+  background: rgba(14, 16, 28, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #fff;
   backdrop-filter: blur(10px);
   font: 700 11px/1 'Space Grotesk', sans-serif;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
 }
 
 .memory-tile-index { left: 14px; }
 .memory-tile-open { right: 14px; }
+
+.memory-tile:hover .memory-tile-open {
+  transform: translate3d(2px, -2px, 0) scale(1.08);
+  background: rgba(255, 101, 87, 0.88);
+}
+
+/* ============================================================================
+   MEMORY CARD ANIMATED SCENES (Saturday sun · By the sea · Coffee steam)
+   ============================================================================ */
+
+.mem-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* --- 01: Golden-hour Saturday --- */
+.mem-scene--sun {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 214, 128, 0.42), transparent 52%),
+    linear-gradient(180deg, rgba(255, 184, 77, 0.12), rgba(140, 62, 24, 0.22));
+}
+
+.mem-sun-orb {
+  position: absolute;
+  top: -26px;
+  right: -20px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 200, 0.92) 0%, rgba(255, 198, 92, 0.56) 44%, rgba(255, 138, 76, 0) 74%);
+  animation: mem-sun-pulse 5.6s ease-in-out infinite;
+}
+
+.mem-sun-rays {
+  position: absolute;
+  top: -84px;
+  right: -78px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 166, 0.24) 0deg 10deg,
+    transparent 10deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 12%, rgba(0, 0, 0, 0) 70%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 12%, rgba(0, 0, 0, 0) 70%);
+  mix-blend-mode: screen;
+  animation: mem-rays-spin 26s linear infinite;
+}
+
+.memory-tile:hover .mem-sun-rays {
+  animation-duration: 14s;
+}
+
+.mem-sun-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 44%;
+  background: linear-gradient(180deg, transparent, rgba(255, 178, 76, 0.24));
+  animation: mem-sun-pulse 7s ease-in-out infinite reverse;
+}
+
+.mem-leaf {
+  position: absolute;
+  top: -28px;
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 4px 6px rgba(48, 22, 6, 0.28));
+  will-change: transform, opacity;
+}
+
+.mem-leaf--1 {
+  left: 18%;
+  color: #ffb84d;
+  animation: mem-leaf-fall-a 8.8s ease-in-out infinite;
+}
+
+.mem-leaf--2 {
+  left: 52%;
+  width: 16px;
+  height: 16px;
+  color: #ff7f59;
+  animation: mem-leaf-fall-b 10.6s ease-in-out -3.4s infinite;
+}
+
+.mem-leaf--3 {
+  left: 74%;
+  width: 14px;
+  height: 14px;
+  color: #ffd97d;
+  animation: mem-leaf-fall-a 9.4s ease-in-out -6.1s infinite;
+}
+
+.mem-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 0%, rgba(255, 206, 108, 0.72) 48%, transparent 72%);
+  will-change: transform, opacity;
+}
+
+.mem-mote--1 { width: 10px; height: 10px; left: 16%; bottom: 26%; animation: mem-mote-drift 6.2s ease-in-out infinite; }
+.mem-mote--2 { width: 7px; height: 7px; left: 38%; bottom: 18%; animation: mem-mote-drift 7.4s ease-in-out -2.1s infinite; }
+.mem-mote--3 { width: 12px; height: 12px; left: 62%; bottom: 30%; animation: mem-mote-drift 8.1s ease-in-out -4.2s infinite; }
+.mem-mote--4 { width: 6px; height: 6px; left: 78%; bottom: 42%; animation: mem-mote-drift 5.8s ease-in-out -1.5s infinite; }
+.mem-mote--5 { width: 8px; height: 8px; left: 28%; bottom: 52%; animation: mem-mote-drift 6.9s ease-in-out -3.6s infinite; }
+
+/* --- 02: Somewhere by the sea --- */
+.mem-scene--sea {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(164, 232, 255, 0.24), transparent 56%),
+    linear-gradient(180deg, rgba(16, 48, 84, 0.14) 0%, rgba(12, 34, 62, 0.28) 100%);
+}
+
+.mem-sea-glow {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 140px;
+  height: 76px;
+  margin-left: -70px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(214, 246, 255, 0.5), rgba(94, 234, 212, 0.18) 50%, transparent 74%);
+  animation: mem-sea-breathe 6.2s ease-in-out infinite;
+}
+
+.mem-gull {
+  position: absolute;
+  color: rgba(244, 250, 255, 0.86);
+  filter: drop-shadow(0 2px 4px rgba(10, 24, 48, 0.25));
+  will-change: transform, opacity;
+}
+
+.mem-gull svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mem-gull--1 {
+  width: 28px;
+  height: 12px;
+  top: 26%;
+  left: -34px;
+  animation: mem-gull-glide 13s linear infinite;
+}
+
+.mem-gull--2 {
+  width: 20px;
+  height: 9px;
+  top: 19%;
+  left: -28px;
+  animation: mem-gull-glide 16.5s linear -6.5s infinite;
+}
+
+.mem-shimmer-group {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 110px;
+  margin-left: -55px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mem-shimmer {
+  display: block;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(230, 250, 255, 0.78), transparent);
+  animation: mem-shimmer-bar 3.6s ease-in-out infinite;
+}
+
+.mem-shimmer--1 { width: 64px; animation-delay: 0s; }
+.mem-shimmer--2 { width: 92px; animation-delay: -1.2s; }
+.mem-shimmer--3 { width: 48px; animation-delay: -2.4s; }
+
+.mem-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 68px;
+  overflow: hidden;
+}
+
+.mem-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.mem-wave--back {
+  fill: rgba(94, 234, 212, 0.24);
+  animation: mem-wave-slide 11s linear infinite;
+}
+
+.mem-wave--mid {
+  fill: rgba(56, 178, 212, 0.3);
+  height: 84%;
+  animation: mem-wave-slide-rev 8.4s linear infinite;
+}
+
+.mem-wave--front {
+  fill: rgba(14, 62, 98, 0.42);
+  height: 68%;
+  animation: mem-wave-slide 6.6s linear infinite;
+}
+
+.memory-tile:hover .mem-wave--front {
+  animation-duration: 4.5s;
+}
+
+.mem-spray {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(230, 252, 255, 0.85);
+  box-shadow: 0 0 8px rgba(164, 240, 255, 0.75);
+  will-change: transform, opacity;
+}
+
+.mem-spray--1 { left: 24%; bottom: 20%; animation: mem-spray-rise 4.8s ease-out infinite; }
+.mem-spray--2 { left: 58%; bottom: 16%; animation: mem-spray-rise 5.6s ease-out -2.2s infinite; }
+.mem-spray--3 { left: 76%; bottom: 22%; animation: mem-spray-rise 4.2s ease-out -3.4s infinite; }
+
+/* --- 03: Coffee with Priya --- */
+.mem-scene--coffee {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 196, 128, 0.24), transparent 58%),
+    radial-gradient(circle at 50% 50%, transparent 32%, rgba(26, 14, 8, 0.42) 100%);
+}
+
+.mem-cafe-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 152, 0.34), rgba(210, 128, 66, 0.16) 52%, transparent 74%);
+  animation: mem-cafe-pulse 5.2s ease-in-out infinite;
+}
+
+.mem-cafe-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 138px;
+  height: 138px;
+  margin: -69px 0 0 -69px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 224, 178, 0.42);
+  animation: mem-ring-rotate 24s linear infinite;
+}
+
+.mem-cafe-ring--inner {
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-style: solid;
+  border-color: rgba(255, 224, 178, 0.22);
+  border-top-color: rgba(255, 240, 208, 0.68);
+  animation: mem-ring-rotate 14s linear infinite reverse;
+}
+
+.memory-tile:hover .mem-cafe-ring--inner {
+  animation-duration: 8s;
+}
+
+.mem-steam-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -56px 0 0 -48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mem-steam {
+  width: 24px;
+  height: 82px;
+  color: rgba(255, 244, 224, 0.82);
+  filter: blur(0.6px) drop-shadow(0 0 6px rgba(255, 222, 172, 0.35));
+  will-change: transform, opacity;
+}
+
+.mem-steam--1 { animation: mem-steam-rise 4.4s ease-in-out infinite; }
+.mem-steam--2 { height: 92px; animation: mem-steam-rise 5.2s ease-in-out -1.7s infinite; }
+.mem-steam--3 { height: 74px; animation: mem-steam-rise 4.8s ease-in-out -3.1s infinite; }
+
+.mem-aroma {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 238, 204, 0.9), rgba(255, 184, 108, 0.38) 54%, transparent 74%);
+  will-change: transform, opacity;
+}
+
+.mem-aroma--1 { width: 8px; height: 8px; left: 30%; bottom: 26%; animation: mem-mote-drift 6.4s ease-in-out infinite; }
+.mem-aroma--2 { width: 6px; height: 6px; left: 68%; bottom: 30%; animation: mem-mote-drift 5.6s ease-in-out -2.3s infinite; }
+.mem-aroma--3 { width: 10px; height: 10px; left: 22%; bottom: 48%; animation: mem-mote-drift 7.2s ease-in-out -4s infinite; }
+.mem-aroma--4 { width: 7px; height: 7px; left: 74%; bottom: 54%; animation: mem-mote-drift 6.1s ease-in-out -1.1s infinite; }
+
+@keyframes mem-ken-sun {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.06) translate3d(-1.5%, -1.5%, 0); }
+}
+
+@keyframes mem-ken-sea {
+  0% { transform: scale(1.02) translate3d(-1.8%, 0, 0); }
+  100% { transform: scale(1.06) translate3d(1.8%, -1%, 0); }
+}
+
+@keyframes mem-ken-coffee {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.06) translate3d(1%, 1%, 0); }
+}
+
+@keyframes mem-sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.82; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+@keyframes mem-rays-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mem-leaf-fall-a {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  14% { opacity: 0.92; }
+  50% { transform: translate3d(26px, 110px, 0) rotate(135deg); opacity: 0.9; }
+  85% { opacity: 0.65; }
+  100% { transform: translate3d(-14px, 240px, 0) rotate(265deg); opacity: 0; }
+}
+
+@keyframes mem-leaf-fall-b {
+  0% { transform: translate3d(0, -12px, 0) rotate(20deg); opacity: 0; }
+  16% { opacity: 0.88; }
+  50% { transform: translate3d(-28px, 115px, 0) rotate(-110deg); opacity: 0.85; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(18px, 245px, 0) rotate(-240deg); opacity: 0; }
+}
+
+@keyframes mem-mote-drift {
+  0%, 100% { transform: translate3d(0, 6px, 0) scale(0.75); opacity: 0.25; }
+  50% { transform: translate3d(8px, -20px, 0) scale(1.2); opacity: 0.95; }
+}
+
+@keyframes mem-sea-breathe {
+  0%, 100% { transform: scale(0.95); opacity: 0.58; }
+  50% { transform: scale(1.12); opacity: 0.92; }
+}
+
+@keyframes mem-gull-glide {
+  0% { transform: translate3d(0, 6px, 0) scale(0.9); opacity: 0; }
+  12% { opacity: 0.85; }
+  45% { transform: translate3d(195px, -12px, 0) scale(1); opacity: 0.9; }
+  82% { opacity: 0.72; }
+  100% { transform: translate3d(440px, 8px, 0) scale(0.85); opacity: 0; }
+}
+
+@keyframes mem-shimmer-bar {
+  0%, 100% { transform: scaleX(0.65); opacity: 0.28; }
+  50% { transform: scaleX(1.12); opacity: 0.9; }
+}
+
+@keyframes mem-wave-slide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes mem-wave-slide-rev {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes mem-spray-rise {
+  0% { transform: translate3d(0, 4px, 0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: translate3d(14px, -46px, 0) scale(1.3); opacity: 0; }
+}
+
+@keyframes mem-cafe-pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes mem-ring-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mem-steam-rise {
+  0% { transform: translate3d(0, 14px, 0) scaleX(0.9); opacity: 0; }
+  25% { opacity: 0.88; }
+  68% { transform: translate3d(-5px, -14px, 0) scaleX(1.1); opacity: 0.56; }
+  100% { transform: translate3d(6px, -34px, 0) scaleX(1.22); opacity: 0; }
+}
 
 .memory-tile-copy {
   padding: 18px;

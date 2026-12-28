@@ -3,14 +3,15 @@ import { useAuth } from '../auth/AuthContext';
 import { AmbientField } from '../components/AmbientField';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { DriveSetupCard } from '../components/DriveSetupCard';
+import { MemoryCardScene } from '../components/MemoryCardScene';
 import { Nav } from '../components/Nav';
 import { Tilt3D } from '../components/Tilt3D';
 import { useDriveConnection } from '../hooks/useDriveConnection';
 
 const MEMORY_CARDS = [
-  { title: 'The softest Saturday', meta: 'DAY · 08 NOV', photo: 'p1', note: 'Sun on the long way home.' },
-  { title: 'Somewhere by the sea', meta: 'TRIP · 3 DAYS', photo: 'p5', note: 'Salt air, zero plans.' },
-  { title: 'Coffee with Priya', meta: 'DAY · 02 NOV', photo: 'p2', note: 'One more for the road.' },
+  { title: 'The softest Saturday', meta: 'DAY · 08 NOV', photo: 'p1', scene: 'sun', note: 'Sun on the long way home.' },
+  { title: 'Somewhere by the sea', meta: 'TRIP · 3 DAYS', photo: 'p5', scene: 'sea', note: 'Salt air, zero plans.' },
+  { title: 'Coffee with Priya', meta: 'DAY · 02 NOV', photo: 'p2', scene: 'coffee', note: 'One more for the road.' },
 ];
 
 function Sparkle({ className = '' }) {
@@ -178,7 +179,9 @@ export function HomePage() {
             {MEMORY_CARDS.map((memory, index) => (
               <Tilt3D key={memory.title} className="memory-tile-tilt" maxTilt={6} lift={10}>
                 <AppLink className={`memory-tile memory-tile--${index + 1}`} page="editor">
-                  <div className={`memory-tile-photo ${memory.photo}`}>
+                  <div className={`memory-tile-photo memory-tile-photo--${memory.scene}`}>
+                    <div className={`memory-tile-bg ${memory.photo}`} aria-hidden="true" />
+                    <MemoryCardScene scene={memory.scene} />
                     <span className="memory-tile-index">0{index + 1}</span>
                     <span className="memory-tile-open" aria-hidden="true">↗</span>
                   </div>
