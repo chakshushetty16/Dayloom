@@ -1,25 +1,4 @@
-import { apiUrl, buildCsrfHeaders, readErrorMessage, refreshSession } from './authApi.js';
-
-async function fetchWithRefresh(path, init = {}, fetchImpl = globalThis.fetch, cookieSource) {
-  let response = await fetchImpl(apiUrl(path), {
-    credentials: 'include',
-    ...init,
-  });
-
-  if (response.status === 401) {
-    const refreshed = await refreshSession(fetchImpl, cookieSource);
-    if (refreshed) {
-      const nextHeaders = { ...(init.headers || {}), ...buildCsrfHeaders(cookieSource) };
-      response = await fetchImpl(apiUrl(path), {
-        credentials: 'include',
-        ...init,
-        headers: nextHeaders,
-      });
-    }
-  }
-
-  return response;
-}
+import { apiUrl, buildCsrfHeaders, fetchWithRefresh, readErrorMessage, refreshSession } from './authApi.js';
 
 export async function getDriveStatus(fetchImpl = globalThis.fetch, cookieSource) {
   const response = await fetchWithRefresh(

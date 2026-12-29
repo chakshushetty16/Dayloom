@@ -34,10 +34,34 @@ export async function readErrorMessage(response, fallback) {
     const body = await response.json();
     if (body?.error?.message) return body.error.message;
     if (typeof body?.detail === 'string') return body.detail;
+    if (Array.isArray(body?.detail) && body.detail[0]?.msg) {
+      return body.detail[0].msg;
+    }
   } catch {
     // Non-JSON error bodies fall back to a generic status message.
   }
   return fallback;
+}
+
+export async function fetchWithRefresh(path, init = {}, fetchImpl = globalThis.fetch, cookieSource) {
+  let response = await fetchImpl(apiUrl(path), {
+    credentials: 'include',
+    ...init,
+  });
+
+  if (response.status === 401) {
+    const refreshed = await refreshSession(fetchImpl, cookieSource);
+    if (refreshed) {
+      const nextHeaders = { ...(init.headers || {}), ...buildCsrfHeaders(cookieSource) };
+      response = await fetchImpl(apiUrl(path), {
+        credentials: 'include',
+        ...init,
+        headers: nextHeaders,
+      });
+    }
+  }
+
+  return response;
 }
 
 export async function fetchCurrentUser(fetchImpl = globalThis.fetch) {

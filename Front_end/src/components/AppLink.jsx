@@ -19,7 +19,7 @@ const PAGE_MAP = {
 /**
  * Renders either a React Router Link or an in-page hash anchor when inside AllPages.
  */
-export function AppLink({ page, children, ...props }) {
+export function AppLink({ page, to, children, ...props }) {
   const isAllPages = useContext(AllPagesContext);
   const target = PAGE_MAP[page] || PAGE_MAP.home;
 
@@ -32,7 +32,7 @@ export function AppLink({ page, children, ...props }) {
   }
 
   return (
-    <Link to={target.route} {...props}>
+    <Link to={to || target.route} {...props}>
       {children}
     </Link>
   );

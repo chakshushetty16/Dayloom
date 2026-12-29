@@ -13,11 +13,28 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function DrivePreviewTile({ item, onDelete, deleting }) {
+function DrivePreviewTile({ item, onDelete, deleting, selectable, selected, onToggleSelect }) {
   const [previewFailed, setPreviewFailed] = useState(false);
 
   return (
-    <div className="card" style={{ padding: 10 }}>
+    <div
+      className={`card ${selectable ? 'drive-tile-selectable' : ''} ${selected ? 'is-selected' : ''}`}
+      style={{
+        padding: 10,
+        position: 'relative',
+        outline: selected ? '2px solid var(--coral)' : undefined,
+        cursor: selectable ? 'pointer' : undefined,
+      }}
+      onClick={selectable && onToggleSelect ? () => onToggleSelect(item.media_id) : undefined}
+    >
+      {selectable && (
+        <span
+          className={`drive-select-badge ${selected ? 'is-selected' : ''}`}
+          aria-hidden="true"
+        >
+          {selected ? '✓' : '+'}
+        </span>
+      )}
       <div
         style={{
           borderRadius: 12,
@@ -65,7 +82,10 @@ function DrivePreviewTile({ item, onDelete, deleting }) {
             type="button"
             className="chip"
             disabled={deleting}
-            onClick={() => onDelete(item.media_id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(item.media_id);
+            }}
             title="Remove photo"
             style={{ cursor: 'pointer', flexShrink: 0 }}
           >
@@ -82,6 +102,9 @@ export function DrivePhotoSection({
   heading = 'Google Drive photos',
   emptyText = 'No photos uploaded to your Drive vault yet.',
   columnsClass = 'g3',
+  selectedIds = null,
+  onToggleSelect = null,
+  onUploaded = null,
 }) {
   const fileInputRef = useRef(null);
   const [items, setItems] = useState([]);
@@ -131,6 +154,9 @@ export function DrivePhotoSection({
         return [...uploaded, ...prev.filter((item) => !seen.has(item.media_id))];
       });
       setTotal((prev) => prev + uploaded.length);
+      if (onUploaded && uploaded.length) {
+        onUploaded(uploaded);
+      }
     } catch (err) {
       setError(err?.message || 'Failed to upload one or more photos.');
       await loadMedia();
@@ -244,6 +270,9 @@ export function DrivePhotoSection({
               item={item}
               deleting={deletingId === item.media_id}
               onDelete={handleDelete}
+              selectable={Boolean(onToggleSelect)}
+              selected={Array.isArray(selectedIds) && selectedIds.includes(item.media_id)}
+              onToggleSelect={onToggleSelect}
             />
           ))}
         </div>

@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { AmbientField } from '../components/AmbientField';
 import { AllPagesContext, AppLink } from '../components/AppLink';
@@ -7,6 +7,8 @@ import { MemoryCardScene } from '../components/MemoryCardScene';
 import { Nav } from '../components/Nav';
 import { Tilt3D } from '../components/Tilt3D';
 import { useDriveConnection } from '../hooks/useDriveConnection';
+import { listStories } from '../lib/storiesApi';
+import { formatStoryDate } from '../lib/storyOptions';
 
 const MEMORY_CARDS = [
   { title: 'The softest Saturday', meta: 'DAY · 08 NOV', photo: 'p1', scene: 'sun', note: 'Sun on the long way home.' },
@@ -27,6 +29,47 @@ export function HomePage() {
   const { user } = useAuth();
   const drive = useDriveConnection({ enabled: !isAllPages });
   const firstName = user?.full_name?.trim().split(/\s+/)[0];
+  const [recentStories, setRecentStories] = useState([]);
+
+  useEffect(() => {
+    if (isAllPages) return undefined;
+    let active = true;
+    listStories({ page: 1, pageSize: 3 })
+      .then((page) => {
+        if (active && Array.isArray(page.items)) {
+          setRecentStories(page.items);
+        }
+      })
+      .catch(() => {
+        // Keep curated sample cards if backend is unavailable or has no stories yet.
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAllPages]);
+
+  const cardData =
+    recentStories.length > 0
+      ? recentStories.map((story, idx) => {
+          const fallback = MEMORY_CARDS[idx % MEMORY_CARDS.length];
+          const excerpt =
+            story.content?.subtitle ||
+            story.plain_text?.replace(/\s+/g, ' ').trim().slice(0, 72) ||
+            'Open to continue shaping this story.';
+          return {
+            id: story.id,
+            title: story.title,
+            meta: `${story.story_type.replace(/_/g, ' ').toUpperCase()} · ${formatStoryDate(story.created_at) || story.status.toUpperCase()}`,
+            photo: fallback.photo,
+            scene: fallback.scene,
+            note: excerpt,
+            to:
+              story.status === 'generating'
+                ? `/generating?storyId=${encodeURIComponent(story.id)}`
+                : `/editor?storyId=${encodeURIComponent(story.id)}`,
+          };
+        })
+      : MEMORY_CARDS;
 
   return (
     <section className="page app-page" id="home">
@@ -176,9 +219,9 @@ export function HomePage() {
             </AppLink>
           </div>
           <div className="memory-grid">
-            {MEMORY_CARDS.map((memory, index) => (
-              <Tilt3D key={memory.title} className="memory-tile-tilt" maxTilt={6} lift={10}>
-                <AppLink className={`memory-tile memory-tile--${index + 1}`} page="editor">
+            {cardData.map((memory, index) => (
+              <Tilt3D key={memory.id || memory.title} className="memory-tile-tilt" maxTilt={6} lift={10}>
+                <AppLink className={`memory-tile memory-tile--${index + 1}`} page="editor" to={memory.to}>
                   <div className={`memory-tile-photo memory-tile-photo--${memory.scene}`}>
                     <div className={`memory-tile-bg ${memory.photo}`} aria-hidden="true" />
                     <MemoryCardScene scene={memory.scene} />
