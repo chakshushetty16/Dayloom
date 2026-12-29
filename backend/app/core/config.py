@@ -45,6 +45,17 @@ class Settings(BaseSettings):
         ]
     )
     auth_rate_limit_per_minute: int = Field(default=10, gt=0, le=1000)
+    # Phase 4 AI / Story generation configuration (all optional; app starts without AI or Redis).
+    ai_provider: str = ""
+    ai_model: str = ""
+    ai_base_url: str = "http://localhost:11434"
+    ai_api_key: SecretStr | None = None
+    ai_timeout_seconds: float = Field(default=90.0, gt=0, le=600)
+    ai_max_context_chars: int = Field(default=16000, ge=1000, le=200000)
+    ai_max_retries: int = Field(default=2, ge=0, le=5)
+    ai_rate_limit_per_minute: int = Field(default=10, gt=0, le=1000)
+    ai_external_consent_required: bool = True
+    story_job_execution_mode: Literal["inline", "celery", "manual"] = "inline"
 
     @field_validator("cors_origins", mode="before")
     @classmethod

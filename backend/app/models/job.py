@@ -1,8 +1,9 @@
 """Persisted background-work lifecycle records."""
 
 import uuid
+from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
@@ -17,6 +18,12 @@ class GenerationJob(TimestampMixin, Base):
             "status IN ('queued', 'running', 'completed', 'failed', 'cancelled')",
             name="job_status_values",
         ),
+        Index(
+            "ix_generation_jobs_user_idempotency_key",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -30,4 +37,9 @@ class GenerationJob(TimestampMixin, Base):
     input_data: Mapped[dict] = mapped_column(JSON_VALUE, default=dict, nullable=False)
     result: Mapped[dict | None] = mapped_column(JSON_VALUE)
     error_message: Mapped[str | None] = mapped_column(Text)
+    provider: Mapped[str | None] = mapped_column(String(40))
+    model: Mapped[str | None] = mapped_column(String(120))
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     user: Mapped[User] = relationship(back_populates="generation_jobs")

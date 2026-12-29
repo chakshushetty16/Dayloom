@@ -117,9 +117,10 @@ All routes are under the configurable `/api/v1` prefix:
 | Journal questions | `POST/GET /memories/items/{id}/questions`, `PATCH/DELETE /memories/questions/{id}` | Custom typed prompts with order, required flag, and multiple-choice options |
 | Journal answers | `PUT /memories/questions/{id}/answer`, `GET /memories/items/{id}/answers` | Create/update the current user's answer and list prompts with answers |
 | Journal timeline | `GET /memories/timeline` | Oldest-to-newest memory page with collection, media metadata, and secure preview paths |
-| Stories | `GET /stories` | 501; no fake generation |
+| Stories | `GET /stories/ai/status`, `GET /stories/context`, `POST /stories/draft`, `POST /stories/generate` | Provider status, context preview, manual drafts, and grounded story generation |
+| Stories | `GET/PATCH/DELETE /stories`, `GET /stories/{id}`, `/revisions`, `/restore`, `/regenerate`, `/improve-section` | Full CRUD, immutable revision history, restoration, regeneration, and single-section improvement |
 | Studio | `GET /studio/templates` | 501 |
-| Jobs | `GET /jobs/{job_id}` | 501 |
+| Jobs | `GET /jobs/{job_id}`, `GET /stories/jobs/{job_id}` | Owner-scoped generation job status |
 
 Swagger UI is available at `/docs` when the API is running.
 
@@ -482,6 +483,112 @@ stream. `DELETE /api/v1/media/{media_id}` removes the Drive file before its
 database record. `POST /api/v1/media/{media_id}/retry` validates the retry
 state, then returns 503 until a real processing dispatcher is configured.
 Open `/docs` for the full OpenAPI contract.
+
+## Phase 4 — Memory Intelligence & Story Generation
+
+Phase 4 adds a provider-independent, truthfulness-grounded story generation system
+for My Journal while keeping all Phase 1–3 data and APIs intact. No paid provider,
+external API key, or running Redis instance is required to start the API.
+
+### Migration
+
+`0004_phase_4_story_generation` extends the existing tables (no duplicate tables):
+
+- `stories`: adds `memory_item_id`, `story_type`, `plain_text`, `tone`,
+  `narration_style`, `length`, `language`, `provider`, `model`, and
+  `generation_metadata`, plus check constraints and `(user_id, created_at)` index.
+- `story_revisions`: adds `plain_text`, `change_type`, `provider`, `model`, and a
+  unique `(story_id, version)` constraint.
+- `generation_jobs`: adds `provider`, `model`, `idempotency_key` (unique per user),
+  `started_at`, and `completed_at`.
+
+### AI provider architecture
+
+- `app/integrations/ai/base.py`: `AIProvider` protocol (`generate_text`,
+  `generate_structured_output`, `health_check`) and sanitized error hierarchy.
+- `app/integrations/ai/providers/`:
+  - `local_provider.py` — **Ollama** (recommended local/self-hosted default).
+  - `openai_provider.py` — OpenAI-compatible Chat Completions API.
+  - `gemini_provider.py` — Google Gemini REST API.
+- `app/integrations/ai/registry.py`: resolves the configured provider with no
+  silent fallback to another provider and enforces explicit consent before sending
+  personal memories to external providers.
+- `app/integrations/ai/prompts/memory_story.py`: truthfulness rules preventing
+  invented events, dialogue, names, locations, or fake visual inspection.
+
+### Local Ollama setup
+
+```bash
+# Install Ollama from https://ollama.com, then pull a local model you choose:
+ollama pull <your-model>
+```
+
+Set in `backend/.env`:
+
+```env
+AI_PROVIDER=ollama
+AI_MODEL=<your-model>
+AI_BASE_URL=http://localhost:11434
+AI_API_KEY=
+AI_EXTERNAL_CONSENT_REQUIRED=true
+STORY_JOB_EXECUTION_MODE=inline
+```
+
+Supported `STORY_JOB_EXECUTION_MODE` values:
+
+- `inline` (default): runs generation inside the request and marks the job
+  `completed` only after the provider returns valid structured JSON.
+- `celery`: dispatches `dayloom.stories.generate_story` to Celery/Redis and
+  returns immediately with `job_status: "queued"`.
+- `manual`: persists the queued job and story without running a worker.
+
+### Story API examples
+
+```bash
+# Check configured provider status (no secrets exposed)
+curl http://localhost:8000/api/v1/stories/ai/status -b 'dayloom_access=<access>'
+
+# Preview exact context that will be sent to the AI
+curl 'http://localhost:8000/api/v1/stories/context?memory_item_id=<memory-uuid>' \
+  -b 'dayloom_access=<access>'
+
+# Generate a personal memory story
+curl -X POST http://localhost:8000/api/v1/stories/generate \
+  -b 'dayloom_access=<access>; dayloom_csrf=<csrf>' \
+  -H 'X-CSRF-Token: <csrf>' -H 'Content-Type: application/json' \
+  -d '{
+    "memory_item_id": "<memory-uuid>",
+    "story_type": "personal_memory",
+    "tone": "natural",
+    "narration_style": "first_person",
+    "length": "medium",
+    "language": "en",
+    "external_processing_consent": false
+  }'
+```
+
+### Privacy & integrity
+
+- All story, revision, context, and job endpoints require authentication and are
+  strictly scoped to the owner.
+- Raw media binaries, Google Drive file IDs, and tokens are never included in AI
+  context.
+- Full memory context and generated story text are never written to application
+  logs.
+- Manual drafts (`POST /api/v1/stories/draft`) and editing (`PATCH /api/v1/stories/{id}`)
+  work without any AI provider configured.
+- Regeneration requires `confirm_overwrite: true` when existing content is present.
+
+### Running Phase 4 migrations and tests
+
+```bash
+cd backend
+source .venv/bin/activate
+alembic upgrade head
+pytest -q tests/test_phase4_stories.py
+pytest -q
+ruff check app tests alembic/versions
+```
 
 ## Troubleshooting
 
