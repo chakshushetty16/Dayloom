@@ -12,6 +12,9 @@ export function isDemoMode() {
   );
 }
 
+export const CONFIGURED_AI_PROVIDER = 'ollama';
+export const CONFIGURED_AI_MODEL = 'qwen2.5:3b';
+
 export const DEMO_USER = {
   id: 'demo-user',
   full_name: 'Chakshu',
@@ -411,8 +414,8 @@ export function createDemoStory({
     length,
     language,
     status: isManualDraft ? 'draft' : status,
-    provider: isManualDraft ? null : 'Dayloom Preview',
-    model: isManualDraft ? null : 'demo-local',
+    provider: isManualDraft ? null : 'ollama (preview)',
+    model: isManualDraft ? null : CONFIGURED_AI_MODEL,
     memory_item_id: null,
     created_at: now,
     updated_at: now,

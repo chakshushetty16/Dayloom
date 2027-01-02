@@ -2,7 +2,11 @@ import { useContext, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
-import { isDemoMode } from '../lib/demoMode';
+import {
+  CONFIGURED_AI_MODEL,
+  CONFIGURED_AI_PROVIDER,
+  isDemoMode,
+} from '../lib/demoMode';
 import { getStoryJob } from '../lib/storiesApi';
 
 export function GeneratingPage() {
@@ -18,12 +22,27 @@ export function GeneratingPage() {
 
   useEffect(() => {
     if (isAllPages || !isDemoJob) return undefined;
-    setJob({ id: 'demo-preview', status: 'queued', provider: 'Dayloom Preview', model: 'demo-local' });
+    setJob({
+      id: 'demo-preview',
+      status: 'queued',
+      provider: `${CONFIGURED_AI_PROVIDER} (preview)`,
+      model: CONFIGURED_AI_MODEL,
+    });
     const t1 = window.setTimeout(() => {
-      setJob({ id: 'demo-preview', status: 'running', provider: 'Dayloom Preview', model: 'demo-local' });
+      setJob({
+        id: 'demo-preview',
+        status: 'running',
+        provider: `${CONFIGURED_AI_PROVIDER} (preview)`,
+        model: CONFIGURED_AI_MODEL,
+      });
     }, 650);
     const t2 = window.setTimeout(() => {
-      setJob({ id: 'demo-preview', status: 'completed', provider: 'Dayloom Preview', model: 'demo-local' });
+      setJob({
+        id: 'demo-preview',
+        status: 'completed',
+        provider: `${CONFIGURED_AI_PROVIDER} (preview)`,
+        model: CONFIGURED_AI_MODEL,
+      });
     }, 1500);
     const t3 = window.setTimeout(() => {
       navigate(`/editor?storyId=${encodeURIComponent(storyId)}`, { replace: true });

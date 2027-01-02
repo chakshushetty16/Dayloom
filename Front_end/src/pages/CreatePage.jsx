@@ -5,7 +5,12 @@ import { DrivePhotoSection } from '../components/DrivePhotoSection';
 import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
 import { useDriveConnection } from '../hooks/useDriveConnection';
-import { createDemoStory, isDemoMode } from '../lib/demoMode';
+import {
+  CONFIGURED_AI_MODEL,
+  CONFIGURED_AI_PROVIDER,
+  createDemoStory,
+  isDemoMode,
+} from '../lib/demoMode';
 import {
   attachMemoryMedia,
   buildCollectionDateRange,
@@ -81,12 +86,13 @@ export function CreatePage() {
       setAiStatus({
         configured: true,
         healthy: true,
-        provider: 'Dayloom Preview',
-        model: 'demo-local',
-        execution_mode: 'inline',
+        provider: CONFIGURED_AI_PROVIDER,
+        model: CONFIGURED_AI_MODEL,
+        execution_mode: 'preview',
         is_external: false,
         consent_required: false,
-        detail: 'Running interactive preview locally in your browser.',
+        preview_mode: true,
+        detail: `Target model: ${CONFIGURED_AI_PROVIDER} · ${CONFIGURED_AI_MODEL}. Vercel cannot run your local PC's Ollama (localhost:11434) directly, so this hosted site uses browser preview drafts until a live backend is connected.`,
       });
       return undefined;
     }
@@ -323,11 +329,13 @@ export function CreatePage() {
 
   const aiBadgeClass = !aiStatus
     ? 'story-status-badge'
-    : aiStatus.configured && aiStatus.healthy
-      ? 'story-status-badge is-ok'
-      : aiStatus.configured
-        ? 'story-status-badge is-warn'
-        : 'story-status-badge is-muted';
+    : aiStatus.preview_mode
+      ? 'story-status-badge is-muted'
+      : aiStatus.configured && aiStatus.healthy
+        ? 'story-status-badge is-ok'
+        : aiStatus.configured
+          ? 'story-status-badge is-warn'
+          : 'story-status-badge is-muted';
 
   return (
     <section className="page app-page" id="j-create">
@@ -353,11 +361,13 @@ export function CreatePage() {
                 <div style={{ minWidth: 0 }}>
                   <span className={aiBadgeClass}>
                     {aiStatus
-                      ? aiStatus.configured && aiStatus.healthy
-                        ? 'AI ready'
-                        : aiStatus.configured
-                          ? 'AI configured · unreachable'
-                          : 'Manual draft mode'
+                      ? aiStatus.preview_mode
+                        ? `Preview · ${aiStatus.model}`
+                        : aiStatus.configured && aiStatus.healthy
+                          ? 'AI ready'
+                          : aiStatus.configured
+                            ? 'AI configured · unreachable'
+                            : 'Manual draft mode'
                       : 'AI status unavailable'}
                   </span>
                   <span className="dim" style={{ marginLeft: 10 }}>
@@ -372,7 +382,7 @@ export function CreatePage() {
                   <span className="chip">External provider</span>
                 )}
               </div>
-              {aiStatus?.detail && aiStatus.configured && !aiStatus.healthy && (
+              {aiStatus?.detail && (aiStatus.preview_mode || (aiStatus.configured && !aiStatus.healthy)) && (
                 <p className="dim" style={{ marginTop: 8 }}>{aiStatus.detail}</p>
               )}
             </div>

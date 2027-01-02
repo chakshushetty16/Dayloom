@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
 import {
+  CONFIGURED_AI_MODEL,
+  CONFIGURED_AI_PROVIDER,
   deleteDemoStory,
   getDemoStory,
   improveDemoSection,
@@ -216,8 +218,8 @@ export function EditorPage() {
         setAiStatus({
           configured: true,
           healthy: true,
-          provider: 'Dayloom Preview',
-          model: 'demo-local',
+          provider: `${CONFIGURED_AI_PROVIDER} (preview)`,
+          model: CONFIGURED_AI_MODEL,
           consent_required: false,
         });
         setError('');
