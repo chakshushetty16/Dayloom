@@ -4,6 +4,7 @@ import { DrivePhotoSection } from '../components/DrivePhotoSection';
 import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
 import { useDriveConnection } from '../hooks/useDriveConnection';
+import { deleteDemoStory, isDemoMode, listDemoStories } from '../lib/demoMode';
 import { deleteStory, listStories } from '../lib/storiesApi';
 import { formatStoryDate } from '../lib/storyOptions';
 
@@ -22,14 +23,24 @@ export function VaultPage() {
   const [stories, setStories] = useState([]);
   const [storyTotal, setStoryTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [tagFilter, setTagFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [storiesLoading, setStoriesLoading] = useState(false);
   const [storiesError, setStoriesError] = useState('');
   const [deletingStoryId, setDeletingStoryId] = useState('');
+  const demoMode = isDemoMode();
 
   const loadStories = useCallback(async (statusValue) => {
     setStoriesLoading(true);
     setStoriesError('');
+    if (demoMode) {
+      const page = listDemoStories({ status: statusValue || '' });
+      setStories(page.items || []);
+      setStoryTotal(page.total || 0);
+      setStoriesLoading(false);
+      return;
+    }
     try {
       const page = await listStories({
         status: statusValue || undefined,
@@ -43,7 +54,7 @@ export function VaultPage() {
     } finally {
       setStoriesLoading(false);
     }
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     if (isAllPages) return;
@@ -57,6 +68,13 @@ export function VaultPage() {
       return;
     }
     setDeletingStoryId(storyId);
+    if (demoMode) {
+      deleteDemoStory(storyId);
+      setStories((prev) => prev.filter((item) => item.id !== storyId));
+      setStoryTotal((prev) => Math.max(0, prev - 1));
+      setDeletingStoryId('');
+      return;
+    }
     try {
       await deleteStory(storyId);
       setStories((prev) => prev.filter((item) => item.id !== storyId));
@@ -69,13 +87,21 @@ export function VaultPage() {
   }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleStories = normalizedQuery
-    ? stories.filter(
-        (story) =>
-          story.title?.toLowerCase().includes(normalizedQuery) ||
-          story.plain_text?.toLowerCase().includes(normalizedQuery)
-      )
-    : stories;
+  const visibleStories = stories.filter((story) => {
+    if (normalizedQuery) {
+      const match =
+        story.title?.toLowerCase().includes(normalizedQuery) ||
+        story.plain_text?.toLowerCase().includes(normalizedQuery);
+      if (!match) return false;
+    }
+    if (categoryFilter === 'day' && !['personal_memory', 'short_memory'].includes(story.story_type)) return false;
+    if (categoryFilter === 'week' && story.story_type !== 'recap') return false;
+    if (categoryFilter === 'month' && story.story_type !== 'detailed_journal') return false;
+    if (categoryFilter === 'trip' && story.story_type !== 'trip_story') return false;
+    if (categoryFilter === 'favourites' && story.status !== 'completed') return false;
+    if (tagFilter && Array.isArray(story.tags) && !story.tags.includes(tagFilter)) return false;
+    return true;
+  });
 
   return (
     <section className="page app-page" id="vault">
@@ -89,24 +115,48 @@ export function VaultPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <div style={{ margin: '12px 0', lineHeight: 2.2 }}>
-              <b>All memories</b>
-              <br />
-              Days
-              <br />
-              Weeks
-              <br />
-              Months
-              <br />
-              Trips
-              <br />
-              Favourites
+            <div style={{ margin: '12px 0', display: 'grid', gap: 4 }}>
+              {[
+                { id: 'all', label: 'All memories' },
+                { id: 'day', label: 'Days' },
+                { id: 'week', label: 'Weeks' },
+                { id: 'month', label: 'Months' },
+                { id: 'trip', label: 'Trips' },
+                { id: 'favourites', label: 'Favourites' },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat.id)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    textAlign: 'left',
+                    padding: '4px 0',
+                    cursor: 'pointer',
+                    color: categoryFilter === cat.id ? 'var(--coral)' : 'inherit',
+                    fontWeight: categoryFilter === cat.id ? 700 : 400,
+                    fontFamily: 'inherit',
+                    fontSize: 'inherit',
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
             </div>
             <p className="lab">Tags</p>
             <div className="row" style={{ marginTop: 6 }}>
-              <span className="chip">#family</span>
-              <span className="chip">#cafe</span>
-              <span className="chip">#travel</span>
+              {['family', 'cafe', 'travel'].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  className={`chip ${tagFilter === tag ? 'on' : ''}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setTagFilter((prev) => (prev === tag ? '' : tag))}
+                >
+                  #{tag}
+                </button>
+              ))}
             </div>
           </aside>
           <div>
@@ -241,32 +291,32 @@ export function VaultPage() {
               </div>
             </div>
             <div className="g3">
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-1' : undefined} style={{ padding: 10 }}>
                 <div className="ph p1" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>Slow &amp; sunny Saturday</b>
                 <span className="dim">Day · 8 Nov</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-2' : undefined} style={{ padding: 10 }}>
                 <div className="ph p8" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>Weekend away</b>
                 <span className="dim">Trip · 3 days</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-2' : undefined} style={{ padding: 10 }}>
                 <div className="ph p7" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>October in 31 days</b>
                 <span className="dim">Month · Oct</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-3' : undefined} style={{ padding: 10 }}>
                 <div className="ph p2" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>Coffee with Priya</b>
                 <span className="dim">Day · 2 Nov</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-1' : undefined} style={{ padding: 10 }}>
                 <div className="ph p3" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>A week of small wins</b>
                 <span className="dim">Week · 27 Oct</span>
               </AppLink>
-              <AppLink className="card" page="editor" style={{ padding: 10 }}>
+              <AppLink className="card" page="editor" to={demoMode ? '/editor?storyId=demo-story-2' : undefined} style={{ padding: 10 }}>
                 <div className="ph p5" style={{ minHeight: 110 }} />
                 <b style={{ display: 'block', marginTop: 10 }}>Beach morning</b>
                 <span className="dim">Day · 19 Oct</span>

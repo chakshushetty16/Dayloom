@@ -2,6 +2,16 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
+import {
+  deleteDemoStory,
+  getDemoStory,
+  improveDemoSection,
+  isDemoMode,
+  listDemoRevisions,
+  regenerateDemoStory,
+  restoreDemoRevision,
+  updateDemoStory,
+} from '../lib/demoMode';
 import { listMemoryAnswers, putQuestionAnswer } from '../lib/memoriesApi';
 import {
   deleteStory,
@@ -182,17 +192,43 @@ export function EditorPage() {
     setDirty(false);
   }, []);
 
+  const demoMode = isDemoMode();
   const loadRevisions = useCallback(async (id) => {
+    if (demoMode) {
+      setRevisions(listDemoRevisions(id));
+      return;
+    }
     try {
       const list = await listStoryRevisions(id);
       setRevisions(Array.isArray(list) ? list : []);
     } catch {
       // Revision list failure shouldn't block editing.
     }
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     if (isAllPages || !storyId) return undefined;
+    if (demoMode) {
+      const loadedStory = getDemoStory(storyId);
+      if (loadedStory) {
+        applyStory(loadedStory);
+        setRevisions(listDemoRevisions(storyId));
+        setAiStatus({
+          configured: true,
+          healthy: true,
+          provider: 'Dayloom Preview',
+          model: 'demo-local',
+          consent_required: false,
+        });
+        setError('');
+      } else {
+        setStory(null);
+        setDraft(null);
+        setError('This preview story was not found.');
+      }
+      setLoading(false);
+      return undefined;
+    }
     let active = true;
     setLoading(true);
     setError('');
@@ -234,7 +270,7 @@ export function EditorPage() {
     return () => {
       active = false;
     };
-  }, [applyStory, isAllPages, storyId]);
+  }, [applyStory, demoMode, isAllPages, storyId]);
 
   function updateSection(id, patch) {
     setDraft((prev) => ({
@@ -283,6 +319,26 @@ export function EditorPage() {
     setSaving(true);
     setError('');
     setNotice('');
+    if (demoMode) {
+      const updated = updateDemoStory(storyId, {
+        title: cleanedTitle,
+        content: {
+          title: cleanedTitle,
+          subtitle: draft.subtitle?.trim() || null,
+          sections: cleanedSections,
+        },
+        tone,
+        narration_style: narrationStyle,
+        length,
+        language: language.trim() || 'en',
+        status: nextStatus === 'completed' ? 'completed' : 'draft',
+      });
+      applyStory(updated);
+      setRevisions(listDemoRevisions(storyId));
+      setNotice('Story saved and added to revision history.');
+      setSaving(false);
+      return;
+    }
     try {
       const updated = await updateStory(storyId, {
         title: cleanedTitle,
@@ -317,6 +373,16 @@ export function EditorPage() {
     setImprovingSectionId(sectionId);
     setError('');
     setNotice('');
+    if (demoMode) {
+      const updated = improveDemoSection(storyId, sectionId, sectionInstruction.trim(), tone);
+      applyStory(updated);
+      setRevisions(listDemoRevisions(storyId));
+      setSectionPromptId('');
+      setSectionInstruction('');
+      setNotice('Section improved and saved as a new revision.');
+      setImprovingSectionId('');
+      return;
+    }
     try {
       const updated = await improveStorySection(storyId, {
         section_id: sectionId,
@@ -353,6 +419,20 @@ export function EditorPage() {
     setRegenerating(true);
     setError('');
     setNotice('');
+    if (demoMode) {
+      const updated = regenerateDemoStory(storyId, {
+        tone,
+        instructions: regenInstruction.trim() || null,
+      });
+      applyStory(updated);
+      setRevisions(listDemoRevisions(storyId));
+      setShowRegenerate(false);
+      setConfirmOverwrite(false);
+      setRegenInstruction('');
+      setNotice('Story regenerated. Your previous version is safely kept in revision history.');
+      setRegenerating(false);
+      return;
+    }
     try {
       const result = await regenerateStory(storyId, {
         tone,
@@ -387,6 +467,14 @@ export function EditorPage() {
     setRestoringId(revisionId);
     setError('');
     setNotice('');
+    if (demoMode) {
+      const updated = restoreDemoRevision(storyId, revisionId);
+      applyStory(updated);
+      setRevisions(listDemoRevisions(storyId));
+      setNotice('Revision restored as the current version.');
+      setRestoringId('');
+      return;
+    }
     try {
       const updated = await restoreStoryRevision(storyId, revisionId);
       applyStory(updated);
@@ -405,6 +493,11 @@ export function EditorPage() {
     }
     setDeleting(true);
     setError('');
+    if (demoMode) {
+      deleteDemoStory(storyId);
+      navigate('/vault', { replace: true });
+      return;
+    }
     try {
       await deleteStory(storyId);
       navigate('/vault', { replace: true });

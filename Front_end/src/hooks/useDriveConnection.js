@@ -1,16 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { isDemoDriveConnected, isDemoMode, setDemoDriveConnected } from '../lib/demoMode';
 import { disconnectDrive, getDriveStatus, prepareDriveConnectUrl } from '../lib/driveApi';
 
 export function useDriveConnection({ enabled = true } = {}) {
+  const demoMode = isDemoMode();
   const [searchParams] = useSearchParams();
-  const [state, setState] = useState({
-    loading: enabled,
-    connected: false,
-    status: 'disconnected',
-    connectedAt: null,
-    error: '',
-    busy: false,
+  const [state, setState] = useState(() => {
+    if (demoMode) {
+      const connected = isDemoDriveConnected();
+      return {
+        loading: false,
+        connected,
+        status: connected ? 'connected' : 'disconnected',
+        connectedAt: connected ? new Date().toISOString() : null,
+        error: '',
+        busy: false,
+      };
+    }
+    return {
+      loading: enabled,
+      connected: false,
+      status: 'disconnected',
+      connectedAt: null,
+      error: '',
+      busy: false,
+    };
   });
 
   const driveQuery = searchParams.get('drive');
@@ -25,6 +40,18 @@ export function useDriveConnection({ enabled = true } = {}) {
 
   const refreshStatus = useCallback(async () => {
     if (!enabled) return;
+    if (demoMode) {
+      const connected = isDemoDriveConnected();
+      setState((prev) => ({
+        ...prev,
+        loading: false,
+        connected,
+        status: connected ? 'connected' : 'disconnected',
+        connectedAt: connected ? prev.connectedAt || new Date().toISOString() : null,
+        error: '',
+      }));
+      return;
+    }
     setState((prev) => ({ ...prev, loading: true, error: '' }));
     try {
       const data = await getDriveStatus();
@@ -43,10 +70,10 @@ export function useDriveConnection({ enabled = true } = {}) {
         error: err?.message || 'Unable to check Google Drive connection.',
       }));
     }
-  }, [enabled]);
+  }, [demoMode, enabled]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || demoMode) return undefined;
     let active = true;
     getDriveStatus()
       .then((data) => {
@@ -71,9 +98,21 @@ export function useDriveConnection({ enabled = true } = {}) {
     return () => {
       active = false;
     };
-  }, [enabled]);
+  }, [demoMode, enabled]);
 
   const connect = useCallback(async () => {
+    if (demoMode) {
+      setDemoDriveConnected(true);
+      setState((prev) => ({
+        ...prev,
+        busy: false,
+        connected: true,
+        status: 'connected',
+        connectedAt: new Date().toISOString(),
+        error: '',
+      }));
+      return;
+    }
     setState((prev) => ({ ...prev, busy: true, error: '' }));
     try {
       const url = await prepareDriveConnectUrl();
@@ -85,9 +124,20 @@ export function useDriveConnection({ enabled = true } = {}) {
         error: err?.message || 'Unable to start Google Drive setup.',
       }));
     }
-  }, []);
+  }, [demoMode]);
 
   const disconnect = useCallback(async () => {
+    if (demoMode) {
+      setDemoDriveConnected(false);
+      setState((prev) => ({
+        ...prev,
+        busy: false,
+        connected: false,
+        status: 'disconnected',
+        error: '',
+      }));
+      return;
+    }
     setState((prev) => ({ ...prev, busy: true, error: '' }));
     try {
       await disconnectDrive();
@@ -104,7 +154,7 @@ export function useDriveConnection({ enabled = true } = {}) {
         error: err?.message || 'Unable to disconnect Google Drive.',
       }));
     }
-  }, []);
+  }, [demoMode]);
 
   return {
     ...state,

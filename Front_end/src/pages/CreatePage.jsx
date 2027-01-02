@@ -5,6 +5,7 @@ import { DrivePhotoSection } from '../components/DrivePhotoSection';
 import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
 import { useDriveConnection } from '../hooks/useDriveConnection';
+import { createDemoStory, isDemoMode } from '../lib/demoMode';
 import {
   attachMemoryMedia,
   buildCollectionDateRange,
@@ -72,8 +73,23 @@ export function CreatePage() {
   const [submitAction, setSubmitAction] = useState('');
   const [error, setError] = useState('');
 
+  const demoMode = isDemoMode();
+
   useEffect(() => {
     if (isAllPages) return undefined;
+    if (demoMode) {
+      setAiStatus({
+        configured: true,
+        healthy: true,
+        provider: 'Dayloom Preview',
+        model: 'demo-local',
+        execution_mode: 'inline',
+        is_external: false,
+        consent_required: false,
+        detail: 'Running interactive preview locally in your browser.',
+      });
+      return undefined;
+    }
     let active = true;
     getAiStatus()
       .then((status) => {
@@ -93,7 +109,7 @@ export function CreatePage() {
     return () => {
       active = false;
     };
-  }, [isAllPages]);
+  }, [demoMode, isAllPages]);
 
   function handleSelectKind(nextKind) {
     setKind(nextKind);
@@ -184,6 +200,24 @@ export function CreatePage() {
       navigate('/generating');
       return;
     }
+    if (demoMode) {
+      const story = createDemoStory({
+        title: title.trim() || `${COLLECTION_KINDS.find((item) => item.value === kind)?.label || 'My memory'} · ${memoryDate}`,
+        notes,
+        story_type: storyType,
+        tone,
+        narration_style: narrationStyle,
+        length,
+        language: language.trim() || 'en',
+        location_name: locationName.trim(),
+        kind,
+        status: 'completed',
+        isManualDraft: false,
+        selectedMediaCount: selectedMediaIds.length,
+      });
+      navigate(`/generating?storyId=${encodeURIComponent(story.id)}&jobId=demo`);
+      return;
+    }
     if (aiStatus?.consent_required && !externalConsent) {
       setError('Please confirm external AI processing consent before generating with this provider.');
       return;
@@ -230,6 +264,24 @@ export function CreatePage() {
   async function handleCreateBlankDraft() {
     if (isAllPages) {
       navigate('/editor');
+      return;
+    }
+    if (demoMode) {
+      const story = createDemoStory({
+        title: title.trim() || `${COLLECTION_KINDS.find((item) => item.value === kind)?.label || 'My memory'} · ${memoryDate}`,
+        notes,
+        story_type: storyType,
+        tone,
+        narration_style: narrationStyle,
+        length,
+        language: language.trim() || 'en',
+        location_name: locationName.trim(),
+        kind,
+        status: 'draft',
+        isManualDraft: true,
+        selectedMediaCount: selectedMediaIds.length,
+      });
+      navigate(`/editor?storyId=${encodeURIComponent(story.id)}`);
       return;
     }
     setSubmitting(true);

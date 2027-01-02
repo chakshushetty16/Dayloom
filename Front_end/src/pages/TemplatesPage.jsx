@@ -1,7 +1,42 @@
-import { AppLink } from '../components/AppLink';
+import { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
+import {
+  STUDIO_TEMPLATES,
+  TEMPLATE_FILTERS,
+  loadStudioState,
+  saveStudioState,
+} from '../lib/studioData';
 
 export function TemplatesPage() {
+  const isAllPages = useContext(AllPagesContext);
+  const navigate = useNavigate();
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [selectedId, setSelectedId] = useState(() => loadStudioState().templateId);
+
+  const visibleTemplates =
+    activeFilter === 'all'
+      ? STUDIO_TEMPLATES
+      : STUDIO_TEMPLATES.filter((tpl) => tpl.categories.includes(activeFilter));
+
+  function handleSelectTemplate(tpl, goNext = false) {
+    setSelectedId(tpl.id);
+    if (!isAllPages) {
+      const current = loadStudioState();
+      saveStudioState({
+        ...current,
+        templateId: tpl.id,
+        photoId: tpl.photo,
+        title: tpl.title,
+        colorId: null,
+      });
+      if (goNext) {
+        navigate(`/customize?template=${encodeURIComponent(tpl.id)}`);
+      }
+    }
+  }
+
   return (
     <section className="page app-page" id="s-pick">
       {/* BACKEND: GET /templates?format&type · POST /reference-requests (file + rights confirmation) · GET /usage (free generations left) */}
@@ -11,52 +46,54 @@ export function TemplatesPage() {
           <span className="on">
             <b>1</b>Pick a design
           </span>
-          <span>
+          <AppLink page="customize">
             <b>2</b>Make it yours
-          </span>
-          <span>
+          </AppLink>
+          <AppLink page="export">
             <b>3</b>Export
-          </span>
+          </AppLink>
         </div>
         <div className="row" style={{ marginBottom: 16 }}>
-          <span className="chip on">All</span>
-          <span className="chip">Story 9:16</span>
-          <span className="chip">Post 4:5</span>
-          <span className="chip">Day</span>
-          <span className="chip">Week</span>
-          <span className="chip">Month</span>
-          <span className="chip">Trip</span>
+          {TEMPLATE_FILTERS.map((filter) => (
+            <button
+              key={filter.id}
+              type="button"
+              className={`chip${activeFilter === filter.id ? ' on' : ''}`}
+              style={{ cursor: 'pointer' }}
+              onClick={() => setActiveFilter(filter.id)}
+            >
+              {filter.label}
+            </button>
+          ))}
           <span className="pill" style={{ marginLeft: 'auto', color: 'var(--teal)' }}>
             1 free generation left
           </span>
         </div>
         <div className="g4">
-          <AppLink page="customize" className="tpl t1 sel">
-            <div className="ph p1" />
-            <h3>
-              Slow &amp; <i>sunny.</i>
-            </h3>
-          </AppLink>
-          <AppLink page="customize" className="tpl t2 ">
-            <div className="ph p3" />
-            <h3>A week of small wins.</h3>
-          </AppLink>
-          <AppLink page="customize" className="tpl t3 ">
-            <div className="ph p7" />
-            <h3>OCTOBER</h3>
-          </AppLink>
-          <AppLink page="customize" className="tpl t4 ">
-            <div className="ph p8" />
-            <h3>Away.</h3>
-          </AppLink>
-          <AppLink page="customize" className="tpl t5 ">
-            <div className="ph p4" />
-            <h3>Saturday, sorted.</h3>
-          </AppLink>
-          <AppLink page="customize" className="tpl t6 ">
-            <div className="ph p2" />
-            <h3>golden hour</h3>
-          </AppLink>
+          {visibleTemplates.map((tpl) => {
+            const isSelected = tpl.id === selectedId;
+            return isAllPages ? (
+              <AppLink
+                key={tpl.id}
+                page="customize"
+                className={`tpl ${tpl.className}${isSelected ? ' sel' : ''}`}
+              >
+                <div className={`ph ${tpl.photo}`} />
+                <h3>{tpl.title}</h3>
+              </AppLink>
+            ) : (
+              <button
+                key={tpl.id}
+                type="button"
+                className={`tpl ${tpl.className}${isSelected ? ' sel' : ''}`}
+                style={{ border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}
+                onClick={() => handleSelectTemplate(tpl, true)}
+              >
+                <div className={`ph ${tpl.photo}`} />
+                <h3>{tpl.title}</h3>
+              </button>
+            );
+          })}
           <AppLink
             page="customize"
             className="drop"
@@ -74,7 +111,11 @@ export function TemplatesPage() {
           </AppLink>
         </div>
         <div className="row" style={{ marginTop: 20 }}>
-          <AppLink className="btn" page="customize">
+          <AppLink
+            className="btn"
+            page="customize"
+            to={`/customize?template=${encodeURIComponent(selectedId)}`}
+          >
             Use this design
           </AppLink>
         </div>

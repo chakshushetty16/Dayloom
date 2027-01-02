@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  addDemoMediaFiles,
+  deleteDemoMediaItem,
+  isDemoMode,
+  listDemoMedia,
+} from '../lib/demoMode';
+import {
   deleteDriveMedia,
   getDriveMediaPreviewUrl,
   listDriveMedia,
@@ -51,7 +57,7 @@ function DrivePreviewTile({ item, onDelete, deleting, selectable, selected, onTo
           </span>
         ) : (
           <img
-            src={getDriveMediaPreviewUrl(item.media_id)}
+            src={item.preview_url || getDriveMediaPreviewUrl(item.media_id)}
             alt={item.filename}
             loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -115,9 +121,17 @@ export function DrivePhotoSection({
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
 
+  const demoMode = isDemoMode();
   const loadMedia = useCallback(async () => {
     setLoading(true);
     setError('');
+    if (demoMode) {
+      const page = listDemoMedia();
+      setItems(page.items || []);
+      setTotal(page.total || 0);
+      setLoading(false);
+      return;
+    }
     try {
       const page = await listDriveMedia({ category: 'photo', page: 1, pageSize: 24 });
       setItems(page.items || []);
@@ -127,7 +141,7 @@ export function DrivePhotoSection({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     loadMedia();
@@ -143,6 +157,19 @@ export function DrivePhotoSection({
 
     setUploading(true);
     setError('');
+    if (demoMode) {
+      const uploaded = addDemoMediaFiles(files);
+      setItems((prev) => [...uploaded, ...prev]);
+      setTotal((prev) => prev + uploaded.length);
+      if (onUploaded && uploaded.length) {
+        onUploaded(uploaded);
+      }
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
     const uploaded = [];
     try {
       for (const file of files) {
@@ -171,6 +198,13 @@ export function DrivePhotoSection({
   async function handleDelete(mediaId) {
     setDeletingId(mediaId);
     setError('');
+    if (demoMode) {
+      const next = deleteDemoMediaItem(mediaId);
+      setItems(next);
+      setTotal(next.length);
+      setDeletingId('');
+      return;
+    }
     try {
       await deleteDriveMedia(mediaId);
       setItems((prev) => prev.filter((item) => item.media_id !== mediaId));

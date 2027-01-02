@@ -7,6 +7,7 @@ import { MemoryCardScene } from '../components/MemoryCardScene';
 import { Nav } from '../components/Nav';
 import { Tilt3D } from '../components/Tilt3D';
 import { useDriveConnection } from '../hooks/useDriveConnection';
+import { isDemoMode, listDemoStories } from '../lib/demoMode';
 import { listStories } from '../lib/storiesApi';
 import { formatStoryDate } from '../lib/storyOptions';
 
@@ -33,6 +34,11 @@ export function HomePage() {
 
   useEffect(() => {
     if (isAllPages) return undefined;
+    if (isDemoMode()) {
+      const page = listDemoStories();
+      setRecentStories((page.items || []).slice(0, 3));
+      return undefined;
+    }
     let active = true;
     listStories({ page: 1, pageSize: 3 })
       .then((page) => {
@@ -60,8 +66,8 @@ export function HomePage() {
             id: story.id,
             title: story.title,
             meta: `${story.story_type.replace(/_/g, ' ').toUpperCase()} · ${formatStoryDate(story.created_at) || story.status.toUpperCase()}`,
-            photo: fallback.photo,
-            scene: fallback.scene,
+            photo: story.photo || fallback.photo,
+            scene: story.scene || fallback.scene,
             note: excerpt,
             to:
               story.status === 'generating'

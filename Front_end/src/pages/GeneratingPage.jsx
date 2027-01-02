@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AllPagesContext, AppLink } from '../components/AppLink';
 import { Nav } from '../components/Nav';
+import { isDemoMode } from '../lib/demoMode';
 import { getStoryJob } from '../lib/storiesApi';
 
 export function GeneratingPage() {
@@ -13,9 +14,29 @@ export function GeneratingPage() {
 
   const [job, setJob] = useState(null);
   const [error, setError] = useState('');
+  const isDemoJob = isDemoMode() && jobId === 'demo' && Boolean(storyId);
 
   useEffect(() => {
-    if (isAllPages || !jobId) return undefined;
+    if (isAllPages || !isDemoJob) return undefined;
+    setJob({ id: 'demo-preview', status: 'queued', provider: 'Dayloom Preview', model: 'demo-local' });
+    const t1 = window.setTimeout(() => {
+      setJob({ id: 'demo-preview', status: 'running', provider: 'Dayloom Preview', model: 'demo-local' });
+    }, 650);
+    const t2 = window.setTimeout(() => {
+      setJob({ id: 'demo-preview', status: 'completed', provider: 'Dayloom Preview', model: 'demo-local' });
+    }, 1500);
+    const t3 = window.setTimeout(() => {
+      navigate(`/editor?storyId=${encodeURIComponent(storyId)}`, { replace: true });
+    }, 1950);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, [isAllPages, isDemoJob, navigate, storyId]);
+
+  useEffect(() => {
+    if (isAllPages || !jobId || isDemoJob) return undefined;
     let active = true;
     let timerId = null;
 
@@ -50,7 +71,7 @@ export function GeneratingPage() {
       active = false;
       if (timerId) window.clearTimeout(timerId);
     };
-  }, [isAllPages, jobId, navigate, storyId]);
+  }, [isAllPages, isDemoJob, jobId, navigate, storyId]);
 
   const isLive = !isAllPages && Boolean(jobId);
   const status = job?.status || 'queued';

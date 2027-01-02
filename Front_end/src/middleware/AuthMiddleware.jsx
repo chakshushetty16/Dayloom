@@ -50,8 +50,12 @@ export function AuthCheckingScreen() {
  * and renders the login landing page for unauthenticated visitors.
  */
 export function LandingAuthMiddleware() {
-  const { status } = useAuth();
+  const { status, demoMode } = useAuth();
   const location = useLocation();
+
+  if (demoMode) {
+    return <Outlet />;
+  }
 
   if (status === 'checking') {
     return <AuthCheckingScreen />;
@@ -69,8 +73,12 @@ export function LandingAuthMiddleware() {
  * Redirects already-authenticated users to their requested destination or `/home`.
  */
 export function GuestOnlyMiddleware() {
-  const { status } = useAuth();
+  const { status, demoMode } = useAuth();
   const location = useLocation();
+
+  if (demoMode) {
+    return <Outlet />;
+  }
 
   if (status === 'checking') {
     return <AuthCheckingScreen />;

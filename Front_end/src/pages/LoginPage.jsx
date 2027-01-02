@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AmbientField } from '../components/AmbientField';
 import { AllPagesContext, AppLink } from '../components/AppLink';
@@ -26,8 +26,9 @@ const POLICY_COPY = {
 
 export function LoginPage() {
   const isAllPages = useContext(AllPagesContext);
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { error: authCheckError } = useAuth();
+  const { error: authCheckError, demoMode, signInDemo } = useAuth();
   const [email, setEmail] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [formNotice, setFormNotice] = useState('');
@@ -48,6 +49,11 @@ export function LoginPage() {
 
   function handleGoogleSignIn() {
     clearNotice();
+    if (demoMode) {
+      signInDemo();
+      navigate('/home', { replace: true });
+      return;
+    }
     if (!agreed) {
       setFormNotice('Please confirm you are 18 or older and agree to the Terms & Privacy Policy.');
       return;
@@ -70,6 +76,11 @@ export function LoginPage() {
     }
     if (!agreed) {
       setFormNotice('Please confirm you are 18 or older and agree to the Terms & Privacy Policy.');
+      return;
+    }
+    if (demoMode) {
+      signInDemo(trimmed);
+      navigate('/home', { replace: true });
       return;
     }
     setFormNotice('Email sign-in links are not enabled yet. Please continue with Google.');
@@ -140,7 +151,11 @@ export function LoginPage() {
             <form className="login-form" noValidate onSubmit={handleSubmit}>
               <span className="form-step">WELCOME TO YOUR SPACE</span>
               <h2>Come on in.</h2>
-              <p className="form-intro">Sign in and pick up right where your memories left off.</p>
+              <p className="form-intro">
+                {demoMode
+                  ? 'Live preview mode — click below to explore every page and feature.'
+                  : 'Sign in and pick up right where your memories left off.'}
+              </p>
 
               {errorMessage && (
                 <p className="form-alert" role="alert">

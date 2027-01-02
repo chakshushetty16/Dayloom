@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AllPagesContext, AppLink } from '../components/AppLink';
@@ -6,16 +6,33 @@ import { DriveSetupCard } from '../components/DriveSetupCard';
 import { Nav } from '../components/Nav';
 import { UserAvatar } from '../components/UserAvatar';
 import { useDriveConnection } from '../hooks/useDriveConnection';
+import { exportDemoDataJson, isDemoMode } from '../lib/demoMode';
 
 export function PlansPage() {
   const isAllPages = useContext(AllPagesContext);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const drive = useDriveConnection({ enabled: !isAllPages });
+  const [notice, setNotice] = useState('');
 
   async function handleSignOut() {
     await signOut();
     navigate('/login', { replace: true });
+  }
+
+  function handleExportData() {
+    if (!isDemoMode()) {
+      setNotice('Full account data export is available when connected to the backend API.');
+      return;
+    }
+    const blob = new Blob([exportDemoDataJson()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dayloom-preview-export.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice('Exported your preview stories and revisions as JSON.');
   }
 
   return (
@@ -58,11 +75,16 @@ export function PlansPage() {
           <div className="row" style={{ marginTop: 10 }}>
             <span>Uploads 6 / 10</span>
             <span>Template generations 1 / 1</span>
-            <AppLink className="btn" style={{ marginLeft: 'auto' }} page="plans">
-              Add storage
+            <AppLink className="btn" style={{ marginLeft: 'auto' }} page="templates">
+              Explore templates
             </AppLink>
           </div>
         </div>
+        {notice && (
+          <p className="story-notice" role="status" style={{ marginBottom: 14 }}>
+            {notice}
+          </p>
+        )}
         <div className="card">
           <b>Account</b>
           {!isAllPages && user && (
@@ -75,12 +97,28 @@ export function PlansPage() {
             </div>
           )}
           <div className="row" style={{ marginTop: 14 }}>
-            <AppLink className="btn o" page="plans">
-              Export all my data
-            </AppLink>
-            <AppLink className="btn o" page="plans">
+            {isAllPages ? (
+              <AppLink className="btn o" page="plans">
+                Export all my data
+              </AppLink>
+            ) : (
+              <button type="button" className="btn o" onClick={handleExportData}>
+                Export all my data
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn o"
+              onClick={() =>
+                setNotice(
+                  isDemoMode()
+                    ? 'Account deletion is disabled in preview mode.'
+                    : 'Account deletion requires confirming through the backend account API.'
+                )
+              }
+            >
               Delete account
-            </AppLink>
+            </button>
             {isAllPages ? (
               <AppLink className="btn o" page="login">
                 Sign out
